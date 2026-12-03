@@ -16,19 +16,27 @@ export async function POST(req: Request) {
       return new NextResponse("Missing required fields", { status: 400 });
     }
 
+    const districtRecord = await db.district.findFirst({
+      where: { name: district },
+    });
+
+    if (!districtRecord) {
+      return new NextResponse("Invalid district", { status: 400 });
+    }
+
     // Upsert the customer profile for the authenticated user
     const customerProfile = await db.customerProfile.upsert({
       where: {
         userId: session.user.id,
       },
       update: {
-        type,
-        district,
+        customerType: type,
+        districtId: districtRecord.id,
       },
       create: {
         userId: session.user.id as string,
-        type,
-        district,
+        customerType: type,
+        districtId: districtRecord.id,
       },
     });
 
