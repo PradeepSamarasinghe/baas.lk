@@ -10,6 +10,12 @@ async function getWorker(id: string) {
     where: { id },
     include: {
       user: true,
+      district: true,
+      trades: {
+        include: {
+          trade: true,
+        },
+      },
       _count: {
         select: { reviews: true }
       },
@@ -55,7 +61,7 @@ export default async function WorkerProfilePage({ params }: { params: Promise<{ 
                 <h1 className="text-3xl font-black text-zinc-900 dark:text-zinc-50">
                   Worker {worker.id.slice(0, 6)}
                 </h1>
-                {worker.status === "VERIFIED" && (
+                {worker.verificationStatus === "VERIFIED" && (
                   <Badge className="bg-blue-50 text-blue-600 hover:bg-blue-100 border-none px-2 py-0.5 font-bold flex items-center gap-1">
                     <ShieldCheck size={14} />
                     Verified
@@ -64,7 +70,7 @@ export default async function WorkerProfilePage({ params }: { params: Promise<{ 
               </div>
               <div className="flex items-center gap-2 text-zinc-500 font-medium">
                 <MapPin size={16} />
-                {worker.district}, Sri Lanka
+                {worker.district?.name ?? "District not set"}, Sri Lanka
               </div>
             </div>
 
@@ -75,7 +81,7 @@ export default async function WorkerProfilePage({ params }: { params: Promise<{ 
                 <span className="text-zinc-400 text-sm">({worker._count.reviews} reviews)</span>
               </div>
               <div className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 rounded-xl border border-slate-100 dark:bg-zinc-800 dark:border-zinc-700 font-bold text-blue-600">
-                LKR {worker.baseRate ? Number(worker.baseRate).toLocaleString() : "--"} / day
+                LKR {worker.baseDailyRate ? Number(worker.baseDailyRate).toLocaleString() : "--"} / day
               </div>
             </div>
           </div>
@@ -101,14 +107,14 @@ export default async function WorkerProfilePage({ params }: { params: Promise<{ 
               Professional Summary
             </h2>
             <div className="flex flex-wrap gap-2">
-              {worker.trade.map((t) => (
-                <Badge key={t} className="bg-zinc-100 text-zinc-700 hover:bg-zinc-200 border-none rounded-lg font-bold">
-                  {t}
+              {worker.trades.map(({ trade }) => (
+                <Badge key={trade.id} className="bg-zinc-100 text-zinc-700 hover:bg-zinc-200 border-none rounded-lg font-bold">
+                  {trade.name}
                 </Badge>
               ))}
             </div>
             <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed font-medium">
-              {worker.experience || "No professional summary provided."}
+              {worker.bio || "No professional summary provided."}
             </p>
           </section>
 
@@ -168,7 +174,7 @@ export default async function WorkerProfilePage({ params }: { params: Promise<{ 
                         </div>
                       </div>
                       <p className="text-zinc-600 dark:text-zinc-400 text-sm italic font-medium">
-                        "{review.comment}"
+                        &quot;{review.reviewText || "No written review."}&quot;
                       </p>
                     </CardContent>
                   </Card>
