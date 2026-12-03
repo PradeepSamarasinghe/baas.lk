@@ -14,71 +14,78 @@ const HowItWorks = () => {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const obs = new IntersectionObserver(([e]) => e.isIntersecting && setVisible(true), { threshold: 0.2 });
+    const obs = new IntersectionObserver(([e]) => e.isIntersecting && setVisible(true), { threshold: 0.15 });
     if (ref.current) obs.observe(ref.current);
     return () => obs.disconnect();
   }, []);
 
   return (
-    <section className="py-24 bg-white relative overflow-hidden" ref={ref}>
-      <div className="container mx-auto px-4 relative z-10">
+    <section className="py-[100px] bg-white relative overflow-hidden" ref={ref}>
+      <div className="container mx-auto px-4 max-w-[1200px] relative z-10">
         
         {/* Header */}
-        <div className={`text-center max-w-2xl mx-auto mb-20 transition-all duration-700 ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}>
+        <div className={`text-center max-w-2xl mx-auto mb-20 lg:mb-28 transition-all duration-700 ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}>
           <div className="flex items-center justify-center gap-3 mb-4">
-            <div className="w-8 h-[2px] bg-secondary"></div>
-            <span className="text-secondary font-bold text-lg tracking-wider uppercase">Our Process</span>
-            <div className="w-8 h-[2px] bg-secondary"></div>
+            <div className="flex items-center">
+              <div className="w-2.5 h-2.5 rounded-full bg-secondary"></div>
+              <div className="w-8 h-[2px] bg-secondary -ml-1"></div>
+            </div>
+            <span className="text-secondary font-black text-[13px] tracking-widest uppercase">
+              Our Process
+            </span>
           </div>
-          <h2 className="font-display text-4xl md:text-5xl font-bold text-primary leading-tight">
+          <h2 className="font-display font-black text-[40px] md:text-[48px] text-primary leading-[1.1] tracking-tight">
             How Baas.lk Works
           </h2>
         </div>
 
-        {/* Center Graphic Layout */}
-        <div className="relative max-w-5xl mx-auto">
+        {/* Center Graphic & Grid Layout */}
+        <div className="relative max-w-[1000px] mx-auto">
           
-          {/* Central Image (Hidden on mobile) */}
-          <div className={`hidden lg:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[340px] h-[340px] rounded-full border-8 border-secondary overflow-hidden shadow-2xl z-10 transition-all duration-1000 delay-300 ${visible ? "opacity-100 scale-100" : "opacity-0 scale-50"}`}>
+          {/* Central Image (Reduced by 25% to ~260px) */}
+          <div className={`hidden lg:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[260px] h-[260px] rounded-full border-[8px] border-white ring-1 ring-gray-100 overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.15)] z-20 transition-all duration-1000 delay-300 ${visible ? "opacity-100 scale-100" : "opacity-0 scale-75"}`}>
             <img 
-              src="https://picsum.photos/400/400?random=10" 
-              alt="Process" 
+              src="/images/how_it_works_center.png" 
+              alt="Professional freelancer working on tablet" 
               className="w-full h-full object-cover"
             />
-            {/* Overlay */}
-            <div className="absolute inset-0 bg-primary/20"></div>
+            {/* Subtle Overlay */}
+            <div className="absolute inset-0 bg-primary/5 hover:bg-transparent transition-colors duration-500"></div>
           </div>
 
-          {/* Dotted Connection Circle (Hidden on mobile) */}
-          <div className={`hidden lg:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full border-2 border-dashed border-primary/20 -z-10 transition-all duration-1000 delay-500 ${visible ? "opacity-100" : "opacity-0"}`}></div>
+          {/* Dotted Flow Connector (Wide rounded rectangle behind the steps) */}
+          <div className={`hidden lg:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[720px] h-[280px] rounded-[100px] border-[2px] border-dashed border-gray-200 -z-10 transition-all duration-1000 delay-500 ${visible ? "opacity-100" : "opacity-0"}`}></div>
+
+          {/* Central subtle pulsing background blob behind image */}
+          <div className={`hidden lg:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[340px] h-[340px] rounded-full bg-secondary/10 -z-10 transition-all duration-1000 delay-700 blur-2xl ${visible ? "opacity-100 scale-100" : "opacity-0 scale-50"}`}></div>
 
           {/* Steps Grid */}
-          <div className="grid lg:grid-cols-2 gap-y-12 lg:gap-y-32 gap-x-12 lg:gap-x-0 relative z-20">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-y-12 lg:gap-y-[140px] gap-x-[360px] relative z-20">
             {steps.map((step, idx) => {
-              // Layout positioning for desktop to push items outward
               const isLeft = idx % 2 === 0;
-              const isTop = idx < 2;
               
               return (
                 <div 
                   key={step.num}
-                  className={`flex gap-5 lg:w-[350px] transition-all duration-700
-                    ${isLeft ? "lg:mr-auto lg:pr-8" : "lg:ml-auto lg:pl-8"}
-                    ${isTop ? "lg:-mt-10" : "lg:-mb-10"}
+                  className={`w-full max-w-[320px] flex gap-4 transition-all duration-700 bg-white/80 backdrop-blur-sm p-2 rounded-2xl
+                    ${isLeft ? "justify-self-center lg:justify-self-end" : "justify-self-center lg:justify-self-start"}
                     ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}
                   `}
-                  style={{ transitionDelay: `${idx * 150}ms` }}
+                  style={{ transitionDelay: `${(idx + 1) * 150}ms` }}
                 >
-                  <div className="flex-shrink-0">
-                    <div className="w-16 h-16 rounded-full bg-primary flex items-center justify-center text-white font-display text-2xl font-bold shadow-lg">
+                  {/* Badge */}
+                  <div className="shrink-0">
+                    <div className="w-12 h-12 rounded-xl bg-secondary flex items-center justify-center text-primary font-display text-[20px] font-black shadow-sm">
                       {step.num}
                     </div>
                   </div>
-                  <div>
-                    <h3 className="font-display text-2xl font-bold text-primary mb-3">
+                  
+                  {/* Content (Perfectly left-aligned for readability) */}
+                  <div className="pt-1">
+                    <h3 className="font-display text-[22px] font-bold text-primary mb-2 leading-tight tracking-tight">
                       {step.title}
                     </h3>
-                    <p className="text-primary/70 leading-relaxed">
+                    <p className="text-gray-500 text-[15px] leading-[1.6] font-medium">
                       {step.desc}
                     </p>
                   </div>

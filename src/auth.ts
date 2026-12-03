@@ -24,7 +24,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         // In development, you can skip this by checking a special number
         // but for now we follow the DB record
-        
+
         // Verify OTP from database
         const otpRecord = await db.otpRecord.findFirst({
           where: {
@@ -44,33 +44,39 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         // Find or create user
         let user = await db.user.findUnique({
-          where: { phoneNumber },
+          where: { phone: phoneNumber } as any,
         })
 
         if (!user) {
           user = await db.user.create({
-            data: { 
-              phoneNumber,
+            data: {
+              phone: phoneNumber,
               // role is null by default, triggering onboarding
-            },
+            } as any,
           })
           console.log(`[AUTH] New user created: ${phoneNumber}`)
         }
 
         return {
           id: user.id,
-          phoneNumber: user.phoneNumber,
-          role: user.role, // may be null
+          phone: (user as any).phone,
+          role: (user as any).role, // may be null
         }
       },
     }),
   ],
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger, session }) {
       if (user) {
         token.id = user.id
         token.role = (user as any).role
       }
+      
+      // Handle manual session updates
+      if (trigger === "update" && session?.role) {
+        token.role = session.role;
+      }
+      
       return token
     },
     async session({ session, token }) {

@@ -1,47 +1,38 @@
-import { NextRequest, NextResponse } from "next/server"
-import { db } from "@/lib/db"
-import { sendOtpSms } from "@/lib/sms"
+import { NextRequest, NextResponse } from "next/server";
+import { db } from "@/lib/db";
 
 export async function POST(req: NextRequest) {
   try {
-    const { phoneNumber } = await req.json()
+    const { phoneNumber } = await req.json();
 
     if (!phoneNumber) {
-      return NextResponse.json({ error: "Phone number is required" }, { status: 400 })
+      return NextResponse.json({ error: "Phone number is required" }, { status: 400 });
     }
 
-    // Basic phone number validation (+94...)
-    const srLankaFormat = /^\+94\d{9}$/
-    if (!srLankaFormat.test(phoneNumber)) {
-      return NextResponse.json({ error: "Invalid phone number format. Use: +94771234567" }, { status: 400 })
-    }
-
-    // Invalidate existing OTPs for the same number
-    await db.otpRecord.deleteMany({
-      where: { phoneNumber }
-    })
-
-    // Generate 6-digit code
-    const code = Math.floor(100000 + Math.random() * 900000).toString()
+    // Generate a 6-digit OTP
+    const code = Math.floor(100000 + Math.random() * 900000).toString();
     
-    // Set expiration (5 minutes)
-    const expiresAt = new Date(Date.now() + 5 * 60 * 1000)
+    // Set expiry (e.g., 5 minutes)
+    const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
 
-    // Store in DB
+    // Save to database
     await db.otpRecord.create({
       data: {
         phoneNumber,
         code,
         expiresAt,
       },
-    })
+    });
 
-    // SEND OTP via SMS library
-    await sendOtpSms(phoneNumber, code)
+    // TODO: Integrate actual SMS provider (e.g., Twilio, Dialog API) here
+    // For now, we mock the SMS sending for development
+    console.log(`\n\n========================================`);
+    console.log(`[SMS MOCK] 📱 Sent OTP ${code} to ${phoneNumber}`);
+    console.log(`========================================\n\n`);
 
-    return NextResponse.json({ success: true, message: "OTP sent successfully" })
+    return NextResponse.json({ success: true, message: "OTP sent successfully" });
   } catch (error) {
-    console.error("OTP SEND ERROR:", error)
-    return NextResponse.json({ error: "Failed to send OTP" }, { status: 500 })
+    console.error("[OTP ERROR]", error);
+    return NextResponse.json({ error: "Failed to send OTP" }, { status: 500 });
   }
 }

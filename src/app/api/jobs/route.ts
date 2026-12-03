@@ -1,76 +1,53 @@
-import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
+import { db } from "@/lib/db";
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
   try {
     const session = await auth();
-    if (!session || !session.user) {
-      return new NextResponse("Unauthorized", { status: 401 });
+    
+    if (!session?.user?.id || session.user.role !== "CUSTOMER") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // Get the customer profile associated with this user
-    const customerProfile = await db.customerProfile.findUnique({
-      where: { userId: session.user.id }
-    });
+    const { 
+      title, 
+      description, 
+      tradeId, 
+      districtId, 
+      budgetMin, 
+      budgetMax, 
+      urgency, 
+      mediaUrls 
+    } = await req.json();
 
-    if (!customerProfile) {
-      return new NextResponse("Customer profile not found. Please complete onboarding.", { status: 403 });
-    }
-
-    const body = await req.json();
-    const { trade, description, budget, district, location } = body;
-
-    if (!trade || !description || !district) {
-      return new NextResponse("Missing required fields", { status: 400 });
-    }
-
+    // The Customer Profile userId is the same as the session user.id
     const job = await db.job.create({
       data: {
-        customerId: customerProfile.id,
-        trade,
+        customerId: session.user.id,
+        title,
         description,
-        budget: budget ? parseFloat(budget) : null,
-        district,
-        location,
-        status: "OPEN"
-      }
+        tradeId,
+        districtId,
+        budgetMin,
+        budgetMax,
+        urgency,
+        status: "OPEN",
+        ...(mediaUrls && mediaUrls.length > 0 && {
+          media: {
+            create: mediaUrls.map((url: string) => ({
+              mediaUrl: url,
+              mediaType: "image",
+              uploadedById: session.user.id
+            }))
+          }
+        })
+      } as any
     });
 
-    return NextResponse.json(job);
+    return NextResponse.json({ success: true, jobId: job.id });
   } catch (error) {
-    console.error("[JOBS_POST]", error);
-    return new NextResponse("Internal Error", { status: 500 });
-  }
-}
-
-export async function GET(req: Request) {
-  try {
-    const { searchParams } = new URL(req.url);
-    const trade = searchParams.get("trade");
-    const district = searchParams.get("district");
-    const status = searchParams.get("status") || "OPEN";
-
-    const jobs = await db.job.findMany({
-      where: {
-        status: status as any,
-        trade: trade ? trade : undefined,
-        district: district ? district : undefined,
-      },
-      include: {
-        customer: true,
-        _count: {
-          select: { quotes: true }
-        }
-      },
-      orderBy: {
-        createdAt: "desc"
-      }
-    });
-
-    return NextResponse.json(jobs);
-  } catch (error) {
-    console.error("[JOBS_GET]", error);
-    return new NextResponse("Internal Error", { status: 500 });
+    console.error("[POST JOB ERROR]", error);
+    return NextResponse.json({ error: "Failed to post job" }, { status: 500 });
   }
 }

@@ -35,16 +35,14 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       return new NextResponse("Forbidden", { status: 403 });
     }
 
-    const updatedQuote = await db.quote.update({
-      where: { id: id },
-      data: { status }
-    });
+    const { milestones } = body; // Array of { title, amount }
+    const updatedQuote = await db.$transaction(async (tx) => {
+      const updatedQuote = await tx.quote.update({
+        where: { id },
+        data: { status }
+      });
 
-    if (status === "ACCEPTED") {
-      const { milestones } = body; // Array of { title, amount }
-
-      // 1. Transaction to ensure Atomicity
-      await db.$transaction(async (tx) => {
+      if (status === "ACCEPTED") {
         // Update Job Status
         await tx.job.update({
           where: { id: quote.jobId },
@@ -61,14 +59,27 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
           data: { status: "REJECTED" }
         });
 
+        const existingAssignment = await tx.jobAssignment.findFirst({
+          where: { quoteId: id }
+        });
+        const assignment = existingAssignment ?? await tx.jobAssignment.create({
+          data: {
+            jobId: quote.jobId,
+            workerId: quote.workerId,
+            quoteId: quote.id,
+            agreedPrice: quote.price,
+            status: "ASSIGNED"
+          }
+        });
+
         // Create Milestones
         if (milestones && Array.isArray(milestones) && milestones.length > 0) {
           await tx.milestone.createMany({
-            data: milestones.map((m: any, index: number) => ({
-              jobId: quote.jobId,
+            data: milestones.map((m: { title: string; amount: string }, index: number) => ({
+              jobAssignmentId: assignment.id,
               title: m.title,
               amount: parseFloat(m.amount),
-              order: index,
+              sequenceNo: index,
               status: "PENDING"
             }))
           });
@@ -76,16 +87,18 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
           // Default to a single 100% milestone
           await tx.milestone.create({
             data: {
-              jobId: quote.jobId,
+              jobAssignmentId: assignment.id,
               title: "Full Payment",
-              amount: quote.amount,
-              order: 0,
+              amount: quote.price,
+              sequenceNo: 0,
               status: "PENDING"
             }
           });
         }
-      });
-    }
+      }
+
+      return updatedQuote;
+    });
 
     return NextResponse.json(updatedQuote);
   } catch (error) {

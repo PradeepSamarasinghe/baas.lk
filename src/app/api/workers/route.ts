@@ -10,14 +10,26 @@ export async function GET(req: Request) {
 
     const workers = await db.workerProfile.findMany({
       where: {
-        status: verifiedOnly ? "VERIFIED" : undefined,
-        trade: trade ? { has: trade } : undefined,
-        district: district ? district : undefined,
+        verificationStatus: verifiedOnly ? "VERIFIED" : undefined,
+        trades: trade
+          ? { some: { trade: { name: trade } } }
+          : undefined,
+        district: district ? { is: { name: district } } : undefined,
       },
       include: {
+        district: {
+          select: { name: true },
+        },
+        trades: {
+          include: {
+            trade: {
+              select: { name: true },
+            },
+          },
+        },
         user: {
           select: {
-            phoneNumber: true,
+            phone: true,
           }
         },
         _count: {
@@ -39,6 +51,10 @@ export async function GET(req: Request) {
       
       return {
         ...worker,
+        trade: worker.trades.map(({ trade }) => trade.name),
+        district: worker.district?.name ?? "",
+        status: worker.verificationStatus,
+        baseRate: worker.baseDailyRate,
         averageRating: parseFloat(avgRating.toFixed(1)),
         reviewCount: worker._count.reviews
       };

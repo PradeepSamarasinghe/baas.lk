@@ -54,7 +54,7 @@ export async function POST(
         workerId: acceptedQuote.workerId,
         customerId: customerProfile.id,
         rating,
-        comment
+        reviewText: comment
       }
     });
 

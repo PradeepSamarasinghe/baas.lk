@@ -14,9 +14,9 @@ export async function PATCH(
     }
 
     const body = await req.json();
-    const { status, proofUrl } = body; // SUBMITTED, APPROVED, PAID
+    const { status } = body; // SUBMITTED, APPROVED, RELEASED
 
-    if (!["SUBMITTED", "APPROVED", "PAID"].includes(status)) {
+    if (!["SUBMITTED", "APPROVED", "RELEASED"].includes(status)) {
       return new NextResponse("Invalid status transition", { status: 400 });
     }
 
@@ -38,18 +38,22 @@ export async function PATCH(
 
       const updated = await db.milestone.update({
         where: { id: milestoneId },
-        data: { status: "SUBMITTED", proofUrl }
+        data: { status: "SUBMITTED" }
       });
       return NextResponse.json(updated);
     } 
     
-    if (status === "APPROVED" || status === "PAID") {
+    if (status === "APPROVED" || status === "RELEASED") {
       // Customer logic
       if (!customerProfile) return new NextResponse("Forbidden", { status: 403 });
 
       const job = await db.job.findUnique({
         where: { id },
-        include: { milestones: true }
+        include: {
+          assignments: {
+            include: { milestones: true }
+          }
+        }
       });
 
       if (!job || job.customerId !== customerProfile.id) {
@@ -61,10 +65,11 @@ export async function PATCH(
         data: { status }
       });
 
-      // Special Logic: If ALL milestones are PAID, mark job as COMPLETED
-      if (status === "PAID") {
-        const remainingMilestones = job.milestones.filter(
-          (m) => m.id !== milestoneId && m.status !== "PAID"
+      // Special Logic: If ALL milestones are RELEASED, mark job as COMPLETED
+      if (status === "RELEASED") {
+        const allMilestones = job.assignments.flatMap((a) => a.milestones);
+        const remainingMilestones = allMilestones.filter(
+          (m) => m.id !== milestoneId && m.status !== "RELEASED"
         );
         if (remainingMilestones.length === 0) {
           await db.job.update({

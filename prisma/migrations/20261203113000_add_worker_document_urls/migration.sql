@@ -1,0 +1,3 @@
+ALTER TABLE "WorkerProfile"
+ADD COLUMN "nicUrl" TEXT,
+ADD COLUMN "certificates" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[];
