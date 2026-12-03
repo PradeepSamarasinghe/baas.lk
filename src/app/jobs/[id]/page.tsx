@@ -1,9 +1,9 @@
 import { db } from "@/lib/db";
 import { auth } from "@/auth";
 import { notFound } from "next/navigation";
-import { MapPin, Briefcase, DollarSign, Calendar, MessageSquare, ShieldCheck, User, Clock } from "lucide-react";
+import { MapPin, Briefcase, DollarSign, MessageSquare, ShieldCheck, User, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { QuoteForm } from "@/components/quotes/QuoteForm";
 import { Button } from "@/components/ui/button";
 
@@ -11,6 +11,8 @@ async function getJob(id: string) {
   const job = await db.job.findUnique({
     where: { id },
     include: {
+      trade: true,
+      district: true,
       customer: {
         include: { 
           user: true,
@@ -21,9 +23,7 @@ async function getJob(id: string) {
       },
       quotes: {
         include: {
-          worker: {
-            include: { user: true }
-          }
+          worker: true,
         },
         orderBy: { createdAt: "desc" }
       }
@@ -64,7 +64,7 @@ export default async function JobDetailsPage({ params }: { params: Promise<{ id:
         <div className="max-w-5xl mx-auto space-y-6">
           <div className="flex flex-wrap items-center gap-3">
             <Badge variant="secondary" className="bg-blue-50 text-blue-700 hover:bg-blue-100 border-none rounded-lg px-3 py-1 font-bold">
-              {job.trade}
+              {job.trade.name}
             </Badge>
             <Badge className="bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border-none rounded-lg px-3 py-1 font-bold">
               {job.status}
@@ -73,12 +73,12 @@ export default async function JobDetailsPage({ params }: { params: Promise<{ id:
 
           <div className="space-y-2">
             <h1 className="text-4xl font-black text-zinc-900 dark:text-zinc-50 leading-tight">
-              {job.trade} Requirement in {job.district}
+              {job.trade.name} Requirement in {job.district.name}
             </h1>
             <div className="flex flex-wrap items-center gap-6 text-zinc-500 font-medium pt-2">
               <div className="flex items-center gap-2">
                 <MapPin size={18} className="text-blue-600" />
-                {job.district}
+                {job.district.name}
               </div>
               <div className="flex items-center gap-2">
                 <Clock size={18} className="text-blue-600" />
@@ -86,7 +86,15 @@ export default async function JobDetailsPage({ params }: { params: Promise<{ id:
               </div>
               <div className="flex items-center gap-2">
                 <DollarSign size={18} className="text-blue-600" />
-                Est. Budget: LKR {job.budget ? Number(job.budget).toLocaleString() : "Not Specified"}
+                Est. Budget: LKR {
+                  job.budgetMin && job.budgetMax
+                    ? `${Number(job.budgetMin).toLocaleString()} - ${Number(job.budgetMax).toLocaleString()}`
+                    : job.budgetMin
+                      ? Number(job.budgetMin).toLocaleString()
+                      : job.budgetMax
+                        ? Number(job.budgetMax).toLocaleString()
+                        : "Not Specified"
+                }
               </div>
             </div>
           </div>
@@ -105,12 +113,12 @@ export default async function JobDetailsPage({ params }: { params: Promise<{ id:
             <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed font-medium text-lg">
               {job.description}
             </p>
-            {job.location && (
+            {job.address && (
               <div className="pt-4 border-t border-slate-50 flex items-start gap-3">
                 <MapPin size={20} className="text-zinc-400 mt-1" />
                 <div>
                   <div className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Exact Location</div>
-                  <div className="text-zinc-700 font-bold">{job.location}</div>
+                  <div className="text-zinc-700 font-bold">{job.address}</div>
                 </div>
               </div>
             )}
@@ -146,7 +154,7 @@ export default async function JobDetailsPage({ params }: { params: Promise<{ id:
                           </div>
                           
                           <p className="text-zinc-600 dark:text-zinc-400 font-medium italic">
-                            "{quote.description || "No message provided."}"
+                            &quot;{quote.message || "No message provided."}&quot;
                           </p>
                         </div>
 
@@ -154,7 +162,7 @@ export default async function JobDetailsPage({ params }: { params: Promise<{ id:
                           <div className="space-y-1">
                             <div className="text-xs font-bold text-zinc-400 uppercase tracking-widest">Quote Amount</div>
                             <div className="text-3xl font-black text-blue-600">
-                              LKR {Number(quote.amount).toLocaleString()}
+                              LKR {Number(quote.price).toLocaleString()}
                             </div>
                           </div>
 
@@ -206,7 +214,7 @@ export default async function JobDetailsPage({ params }: { params: Promise<{ id:
                     <div className="space-y-1">
                       <h3 className="font-black text-xl text-emerald-900">Quote Submitted</h3>
                       <p className="text-emerald-700 text-sm font-medium leading-relaxed">
-                        You have already submitted a quote for this job. You'll be notified if the customer accepts it.
+                        You have already submitted a quote for this job. You&apos;ll be notified if the customer accepts it.
                       </p>
                     </div>
                   </div>
