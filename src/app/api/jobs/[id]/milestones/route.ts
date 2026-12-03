@@ -14,8 +14,8 @@ export async function GET(
     }
 
     const milestones = await db.milestone.findMany({
-      where: { jobId: id },
-      orderBy: { order: "asc" }
+      where: { jobAssignment: { jobId: id } },
+      orderBy: { sequenceNo: "asc" }
     });
 
     return NextResponse.json(milestones);
