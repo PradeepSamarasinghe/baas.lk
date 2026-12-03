@@ -45,7 +45,7 @@ const features = [
   {
     icon: Star,
     title: "Verified Reviews",
-    desc: "Only customers who completed a paid job can leave a review. Zero incentivised or fake ratings — ever.",
+    desc: "Only customers with a completed job can leave a review. Zero incentivised or fake ratings — ever.",
     step: "05",
     badge: "Post-Job",
   },
@@ -159,7 +159,7 @@ const TrustFeatures = () => {
 
           <p className="text-gray-500 max-w-2xl mx-auto text-[17px] leading-[1.8] font-medium">
             Every layer of Baas.lk is engineered to create genuine, verifiable trust
-            between workers and customers — from the first click to final payment.
+            between workers and customers — from the first click to completed work.
           </p>
         </div>
 

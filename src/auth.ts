@@ -2,6 +2,8 @@ import NextAuth from "next-auth"
 import { PrismaAdapter } from "@auth/prisma-adapter"
 import { db } from "@/lib/db"
 import Credentials from "next-auth/providers/credentials"
+import { normalizeSriLankanPhone } from "@/lib/phone"
+import { checkPhoneVerification } from "@/lib/twilio-verify"
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: PrismaAdapter(db),
@@ -19,48 +21,24 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       async authorize(credentials) {
         if (!credentials?.phoneNumber || !credentials?.code) return null
 
-        const phoneNumber = credentials.phoneNumber as string
+        const phoneNumber = normalizeSriLankanPhone(credentials.phoneNumber as string)
         const code = credentials.code as string
 
-        // In development, you can skip this by checking a special number
-        // but for now we follow the DB record
+        if (!phoneNumber || !/^\d{6}$/.test(code)) return null
+        if (!(await checkPhoneVerification(phoneNumber, code))) return null
 
-        // Verify OTP from database
-        const otpRecord = await db.otpRecord.findFirst({
-          where: {
-            phoneNumber,
-            code,
-            expiresAt: { gt: new Date() },
-          },
-        })
-
-        if (!otpRecord) {
-          console.warn(`[AUTH] Invalid or expired OTP for ${phoneNumber}`)
-          return null
-        }
-
-        // Delete used OTP
-        await db.otpRecord.delete({ where: { id: otpRecord.id } })
-
-        // Find or create user
-        let user = await db.user.findUnique({
-          where: { phone: phoneNumber } as any,
-        })
+        let user = await db.user.findUnique({ where: { phone: phoneNumber } })
 
         if (!user) {
           user = await db.user.create({
-            data: {
-              phone: phoneNumber,
-              // role is null by default, triggering onboarding
-            } as any,
+            data: { phone: phoneNumber },
           })
-          console.log(`[AUTH] New user created: ${phoneNumber}`)
         }
 
         return {
           id: user.id,
-          phone: (user as any).phone,
-          role: (user as any).role, // may be null
+          phone: user.phone,
+          role: user.role, // may be null
         }
       },
     }),
@@ -72,9 +50,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.role = (user as any).role
       }
       
-      // Handle manual session updates
-      if (trigger === "update" && session?.role) {
-        token.role = session.role;
+      if (trigger === "update" && token.id) {
+        const currentUser = await db.user.findUnique({
+          where: { id: token.id as string },
+          select: { role: true },
+        })
+        token.role = currentUser?.role ?? null
       }
       
       return token

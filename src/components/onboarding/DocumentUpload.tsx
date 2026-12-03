@@ -5,14 +5,16 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { Upload, Camera, FileCheck, CheckCircle2 } from "lucide-react";
 
 interface UploadState {
   nic: boolean;
   selfie: boolean;
-  certificates: boolean;
 }
+
+type DocumentType = "NIC" | "SELFIE" | "CERTIFICATE";
 
 export function DocumentUpload() {
   const router = useRouter();
@@ -20,32 +22,60 @@ export function DocumentUpload() {
   const [uploads, setUploads] = useState<UploadState>({
     nic: false,
     selfie: false,
-    certificates: false,
   });
+  const [selectedFiles, setSelectedFiles] = useState<Record<DocumentType, File | null>>({
+    NIC: null,
+    SELFIE: null,
+    CERTIFICATE: null,
+  });
+  const [inputVersion, setInputVersion] = useState(0);
+  const [nicNumber, setNicNumber] = useState("");
 
-  const handleSimulatedUpload = async (type: "NIC" | "SELFIE" | "CERTIFICATE") => {
+  const handleUpload = async (type: DocumentType) => {
+    const file = selectedFiles[type];
+    if (!file) {
+      toast.error("Choose a file first.");
+      return;
+    }
+    if (type === "NIC" && !/^(?:\d{12}|\d{9}[vVxX])$/.test(nicNumber.trim())) {
+      toast.error("Enter a valid NIC number before uploading.");
+      return;
+    }
+
     setLoading(true);
     try {
-      // Mocking an upload delay
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      const mockUrl = `https://example.com/uploads/${type.toLowerCase()}-${Date.now()}.jpg`;
+      const formData = new FormData();
+      formData.append("type", type);
+      formData.append("file", file);
+      if (type === "NIC") formData.append("nicNumber", nicNumber.trim());
 
       const response = await fetch("/api/user/worker-documents", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type, url: mockUrl }),
+        body: formData,
       });
 
-      if (!response.ok) throw new Error("Failed to save document");
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.error || "Failed to upload document.");
+      }
 
-      setUploads(prev => ({ ...prev, [type.toLowerCase()]: true }));
+      if (type !== "CERTIFICATE") {
+        setUploads((prev) =>
+          type === "NIC" ? { ...prev, nic: true } : { ...prev, selfie: true }
+        );
+      }
+      setSelectedFiles((prev) => ({ ...prev, [type]: null }));
+      setInputVersion((prev) => prev + 1);
       toast.success(`${type} uploaded successfully!`);
     } catch (error) {
-      toast.error("Upload failed. Please try again.");
+      toast.error(error instanceof Error ? error.message : "Upload failed.");
     } finally {
       setLoading(false);
     }
+  };
+
+  const setFile = (type: DocumentType, file: File | null) => {
+    setSelectedFiles((prev) => ({ ...prev, [type]: file }));
   };
 
   const isComplete = uploads.nic && uploads.selfie;
@@ -61,6 +91,17 @@ export function DocumentUpload() {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
+        <div className="space-y-2">
+          <Label htmlFor="nic-number">NIC number</Label>
+          <Input
+            id="nic-number"
+            value={nicNumber}
+            onChange={(event) => setNicNumber(event.target.value.toUpperCase())}
+            placeholder="199012345678 or 901234567V"
+            maxLength={12}
+            autoComplete="off"
+          />
+        </div>
         <div className="space-y-4">
           {/* NIC Upload */}
           <div className="flex items-center justify-between p-4 border rounded-xl bg-slate-50/50">
@@ -70,14 +111,22 @@ export function DocumentUpload() {
               </div>
               <div>
                 <Label className="font-semibold">NIC Photo</Label>
-                <p className="text-xs text-zinc-500">Government issued ID</p>
+                <p className="text-xs text-zinc-500">Government-issued ID image or PDF (max 4 MB)</p>
               </div>
             </div>
+            <input
+              key={`nic-${inputVersion}`}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,application/pdf"
+              onChange={(event) => setFile("NIC", event.target.files?.[0] ?? null)}
+              disabled={loading || uploads.nic}
+              className="max-w-40 text-xs"
+            />
             <Button 
               variant={uploads.nic ? "ghost" : "outline"}
               size="sm"
-              onClick={() => handleSimulatedUpload("NIC")}
-              disabled={loading || uploads.nic}
+              onClick={() => handleUpload("NIC")}
+              disabled={loading || uploads.nic || !selectedFiles.NIC || !nicNumber}
               className={uploads.nic ? "text-green-600" : ""}
             >
               {uploads.nic ? <CheckCircle2 size={18} /> : "Upload"}
@@ -92,14 +141,22 @@ export function DocumentUpload() {
               </div>
               <div>
                 <Label className="font-semibold">Selfie with ID</Label>
-                <p className="text-xs text-zinc-500">Holding your NIC</p>
+                <p className="text-xs text-zinc-500">Image only, max 4 MB</p>
               </div>
             </div>
+            <input
+              key={`selfie-${inputVersion}`}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(event) => setFile("SELFIE", event.target.files?.[0] ?? null)}
+              disabled={loading || uploads.selfie}
+              className="max-w-40 text-xs"
+            />
             <Button 
               variant={uploads.selfie ? "ghost" : "outline"}
               size="sm"
-              onClick={() => handleSimulatedUpload("SELFIE")}
-              disabled={loading || uploads.selfie}
+              onClick={() => handleUpload("SELFIE")}
+              disabled={loading || uploads.selfie || !selectedFiles.SELFIE}
               className={uploads.selfie ? "text-green-600" : ""}
             >
               {uploads.selfie ? <CheckCircle2 size={18} /> : "Upload"}
@@ -114,14 +171,22 @@ export function DocumentUpload() {
               </div>
               <div>
                 <Label className="font-semibold">Certificates</Label>
-                <p className="text-xs text-zinc-500">Professional certifications (Optional)</p>
+                <p className="text-xs text-zinc-500">Optional image or PDF, max 4 MB</p>
               </div>
             </div>
+            <input
+              key={`certificate-${inputVersion}`}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,application/pdf"
+              onChange={(event) => setFile("CERTIFICATE", event.target.files?.[0] ?? null)}
+              disabled={loading}
+              className="max-w-40 text-xs"
+            />
             <Button 
               variant="outline"
               size="sm"
-              onClick={() => handleSimulatedUpload("CERTIFICATE")}
-              disabled={loading}
+              onClick={() => handleUpload("CERTIFICATE")}
+              disabled={loading || !selectedFiles.CERTIFICATE}
             >
               Upload
             </Button>
@@ -131,7 +196,7 @@ export function DocumentUpload() {
         <Button 
           className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg shadow-blue-500/20"
           disabled={!isComplete || loading}
-          onClick={() => router.push("/onboarding/complete")}
+          onClick={() => router.push("/worker/dashboard")}
         >
           Complete Onboarding
         </Button>

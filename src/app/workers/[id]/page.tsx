@@ -9,7 +9,6 @@ async function getWorker(id: string) {
   const worker = await db.workerProfile.findUnique({
     where: { id },
     include: {
-      user: true,
       district: true,
       trades: {
         include: {
@@ -20,13 +19,13 @@ async function getWorker(id: string) {
         select: { reviews: true }
       },
       reviews: {
-        include: {
-          customer: {
-            include: {
-              user: true
-            }
-          }
-        }
+        select: {
+          id: true,
+          customerId: true,
+          rating: true,
+          reviewText: true,
+          createdAt: true,
+        },
       }
     }
   });
@@ -118,11 +117,10 @@ export default async function WorkerProfilePage({ params }: { params: Promise<{ 
             </p>
           </section>
 
-          {/* Certificates (Placeholder/Mock) */}
           <section className="bg-white dark:bg-zinc-900 p-8 rounded-3xl shadow-sm border border-slate-100 dark:border-zinc-800 space-y-4">
             <h2 className="text-xl font-black flex items-center gap-2">
               <Award size={20} className="text-blue-600" />
-              Verified Certificates
+              Submitted Certificates
             </h2>
             {worker.certificates.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -131,7 +129,7 @@ export default async function WorkerProfilePage({ params }: { params: Promise<{ 
                     <div className="p-2 bg-blue-50 text-blue-600 rounded-lg">
                       <FileCheck size={20} />
                     </div>
-                    <span className="text-sm font-bold truncate">Certificate {index + 1}</span>
+                    <span className="text-sm font-bold truncate">Certificate {index + 1} submitted</span>
                   </div>
                 ))}
               </div>

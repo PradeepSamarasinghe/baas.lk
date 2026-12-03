@@ -1,103 +1,143 @@
 "use client";
 
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import heroWorkers from "@/assets/hero-workers.jpg";
+
+const slides = [
+  {
+    src: heroWorkers,
+    alt: "A team of local tradespeople at a construction site",
+    caption: "Skilled people. Solid work.",
+  },
+  {
+    src: "/images/about_us_handshake.png",
+    alt: "A homeowner and a service professional greeting each other",
+    caption: "Good work starts with trust.",
+  },
+  {
+    src: "/handyman_working.png",
+    alt: "A plumber repairing a kitchen sink",
+    caption: "Help for the jobs that matter.",
+  },
+  {
+    src: "/images/services/carpenter.png",
+    alt: "A carpenter carefully crafting a piece of furniture",
+    caption: "Craftsmanship for every home.",
+  },
+];
+
 const Hero = () => {
+  const [activeSlide, setActiveSlide] = useState(0);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const intervalId = window.setInterval(() => {
+      setActiveSlide((current) => (current + 1) % slides.length);
+    }, 6000);
+
+    return () => window.clearInterval(intervalId);
+  }, []);
+
+  const showPreviousSlide = () => {
+    setActiveSlide((current) => (current - 1 + slides.length) % slides.length);
+  };
+
+  const showNextSlide = () => {
+    setActiveSlide((current) => (current + 1) % slides.length);
+  };
+
   return (
-    <section className="relative w-full h-[720px] md:h-[820px] lg:h-[880px] bg-primary overflow-hidden isolate">
+    <section
+      id="home"
+      aria-label="Baas.lk home services"
+      className="relative isolate h-[100svh] min-h-[640px] w-full overflow-hidden bg-primary"
+    >
+      <div className="absolute inset-0" aria-hidden="true">
+        {slides.map((slide, index) => (
+          <Image
+            key={slide.alt}
+            src={slide.src}
+            alt=""
+            fill
+            priority={index === 0}
+            sizes="100vw"
+            className={`object-cover object-center transition-opacity duration-1000 ease-in-out motion-reduce:transition-none ${
+              index === activeSlide ? "opacity-100" : "opacity-0"
+            }`}
+          />
+        ))}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#06251f]/90 via-[#06251f]/70 to-[#06251f]/30" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#041a16]/70 via-transparent to-[#041a16]/20" />
+      </div>
 
-      {/* ── Content Container ── */}
-      <div className="relative container mx-auto px-4 h-full">
+      <div className="relative z-10 mx-auto flex h-full w-full max-w-7xl items-center px-5 pb-24 pt-24 sm:px-8 md:px-12 lg:px-16">
+        <div className="max-w-5xl">
+          <p className="mb-6 inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.24em] text-white/90 sm:text-sm">
+            <span className="h-[3px] w-9 rounded-full bg-secondary" />
+            Sri Lanka&apos;s trusted home-service marketplace
+          </p>
 
-        {/* ════════ TEXT CONTENT ════════ */}
-        <div className="absolute top-[18%] lg:top-[20%] left-4 lg:left-8 z-10 pointer-events-none">
-
-          {/* Subheading with arrow indicator */}
-          <div className="flex items-center gap-5 mb-4 lg:mb-6">
-            <div className="relative flex items-center flex-shrink-0">
-              {/* Lime circle */}
-              <div className="w-8 h-8 lg:w-10 lg:h-10 rounded-full bg-secondary" />
-              {/* White arrow shaft */}
-              <div className="h-[2.5px] w-10 lg:w-14 bg-white absolute left-4 lg:left-5" />
-              {/* Arrow head */}
-              <div className="w-3 h-3 lg:w-3.5 lg:h-3.5 border-t-[2.5px] border-r-[2.5px] border-white rotate-45 absolute left-[52px] lg:left-[66px]" />
-            </div>
-            <span className="text-lg md:text-xl lg:text-2xl text-white font-medium tracking-wide">
-              Sri Lanka&#39;s #1 Labor Marketplace
-            </span>
-          </div>
-
-          {/* Giant Headline */}
-          <h1 className="font-display font-black text-white uppercase leading-none">
-            <span className="block text-[72px] md:text-[110px] lg:text-[150px] xl:text-[165px] tracking-tighter">
-              VERIFIED
-            </span>
-            {/* Second line — small oval overlaps its left side, so it sits z-above text */}
-            <span className="block text-[72px] md:text-[110px] lg:text-[150px] xl:text-[165px] tracking-tighter">
-              WORKERS
-            </span>
+          <h1 className="font-display text-[clamp(3.2rem,10vw,8.5rem)] font-black uppercase leading-[0.88] tracking-[-0.065em] text-white">
+            <span className="block">Skilled hands</span>
+            <span className="mt-2 block text-secondary">better homes</span>
           </h1>
+
+          <div className="my-7 h-1 w-16 rounded-full bg-secondary sm:my-9" />
+
+          <p className="max-w-xl text-base leading-relaxed text-white/85 sm:text-lg md:text-xl">
+            From quick repairs to big plans, find trusted local professionals
+            and get your next project moving with confidence.
+          </p>
+
+          <Link
+            href="/workers"
+            className="mt-8 inline-flex min-h-14 items-center justify-center rounded-full bg-secondary px-8 py-4 text-sm font-black uppercase tracking-[0.12em] text-primary shadow-lg shadow-black/20 transition duration-200 hover:-translate-y-0.5 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary sm:mt-10"
+          >
+            Explore verified workers
+            <ChevronRight className="ml-2 h-5 w-5" aria-hidden="true" />
+          </Link>
         </div>
-
-        {/* ════════ IMAGES & BADGE ════════ */}
-
-        {/* Small oval — LEFT, overlapping "WORKERS" line */}
-        <div
-          className="absolute top-[52%] lg:top-[55%] left-[0%] md:left-[1%] w-[140px] h-[190px] md:w-[190px] md:h-[260px] lg:w-[230px] lg:h-[310px] border-[5px] lg:border-[6px] border-secondary overflow-hidden z-20 shadow-2xl"
-          style={{ borderRadius: "80px" }}
-        >
-          <img
-            src="/handyman_tools.png"
-            alt="Worker"
-            className="w-full h-full object-cover"
-          />
-        </div>
-
-        {/* Large circle — CENTER RIGHT, behind standing figure */}
-        <div className="absolute top-[6%] right-[16%] md:right-[20%] lg:right-[26%] w-[270px] h-[270px] md:w-[390px] md:h-[390px] lg:w-[470px] lg:h-[470px] rounded-full border-[6px] lg:border-[8px] border-secondary overflow-hidden z-20 shadow-2xl">
-          <img
-            src="/handyman_working.png"
-            alt="Work detail"
-            className="w-full h-full object-cover"
-          />
-        </div>
-
-        {/* Standing worker — FAR RIGHT, tallest element */}
-        <div className="absolute bottom-[8%] right-[-2%] md:right-[0%] w-[210px] md:w-[310px] lg:w-[400px] h-[360px] md:h-[530px] lg:h-[680px] z-30 overflow-hidden rounded-tl-[120px] md:rounded-tl-[180px]">
-          <img
-            src="/handyman_standing.png"
-            alt="Standing worker"
-            className="w-full h-full object-cover object-top"
-          />
-        </div>
-
-        {/* BOOK NOW — octagon badge */}
-        <div
-          className="absolute bottom-[20%] md:bottom-[24%] right-[22%] md:right-[26%] lg:right-[30%] z-40 w-28 h-28 md:w-36 md:h-36 lg:w-44 lg:h-44 bg-secondary flex items-center justify-center shadow-2xl cursor-pointer hover:scale-105 transition-transform duration-300"
-          style={{
-            clipPath:
-              "polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%)",
-          }}
-        >
-          <div className="text-center -rotate-12">
-            <span className="block font-display font-black text-[22px] md:text-[28px] lg:text-[34px] text-primary leading-tight tracking-tight">
-              BOOK
-            </span>
-            <span className="block font-display font-black text-[22px] md:text-[28px] lg:text-[34px] text-primary leading-tight tracking-tight">
-              NOW
-            </span>
-          </div>
-        </div>
-
       </div>
 
-      {/* ── White Brush Stroke Bottom Edge (PNG) ── */}
-      <div className="absolute bottom-[-1px] left-0 w-full z-50 flex items-end pointer-events-none">
-        <img
-          src="/brush-stroke.png"
-          alt="Brush Stroke Divider"
-          className="w-[104%] -ml-[2%] h-[220px] md:h-[280px] lg:h-[320px] object-cover object-bottom mb-[-2px]"
-        />
-      </div>
+      <a
+        href="#services"
+        aria-label="Scroll to services"
+        className="absolute bottom-8 left-5 z-20 flex flex-col items-center gap-1 text-white/80 transition hover:text-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary sm:left-1/2 sm:-translate-x-1/2"
+      >
+        <span className="text-[10px] font-bold uppercase tracking-[0.2em]">Scroll</span>
+        <ChevronDown className="h-6 w-6 animate-bounce motion-reduce:animate-none" />
+      </a>
 
+      <div className="absolute bottom-8 right-5 z-20 flex items-center gap-3 sm:right-8 md:right-12 lg:right-16">
+        <span className="hidden text-right text-xs font-semibold uppercase tracking-[0.16em] text-white/80 sm:block">
+          {slides[activeSlide].caption}
+        </span>
+        <span className="mr-1 text-sm font-bold tabular-nums text-white">
+          {String(activeSlide + 1).padStart(2, "0")}
+          <span className="mx-1 text-white/50">/</span>
+          {String(slides.length).padStart(2, "0")}
+        </span>
+        <button
+          type="button"
+          onClick={showPreviousSlide}
+          aria-label="Show previous image"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-white/40 bg-black/20 text-white backdrop-blur-sm transition hover:border-secondary hover:bg-secondary hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+        >
+          <ChevronLeft className="h-5 w-5" />
+        </button>
+        <button
+          type="button"
+          onClick={showNextSlide}
+          aria-label="Show next image"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-white/40 bg-black/20 text-white backdrop-blur-sm transition hover:border-secondary hover:bg-secondary hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+        >
+          <ChevronRight className="h-5 w-5" />
+        </button>
+      </div>
     </section>
   );
 };

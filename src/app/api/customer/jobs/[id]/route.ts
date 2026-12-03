@@ -36,9 +36,18 @@ export async function GET(
       where: { jobId },
       include: {
         worker: {
-          include: {
-            workerProfile: true
-          }
+          select: {
+            id: true,
+            fullName: true,
+            workerProfile: {
+              select: {
+                profilePhotoUrl: true,
+                avgRating: true,
+                jobsCompleted: true,
+                verificationStatus: true,
+              },
+            },
+          },
         }
       },
       orderBy: { price: 'asc' } // Show lowest quotes first

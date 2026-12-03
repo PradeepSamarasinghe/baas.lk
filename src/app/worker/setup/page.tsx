@@ -9,7 +9,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Camera, CheckCircle2, ChevronRight, Loader2, UploadCloud } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/lib/supabase";
 
 export default function WorkerSetupPage() {
   const { data: session, status } = useSession();
@@ -30,6 +29,7 @@ export default function WorkerSetupPage() {
 
   // Files State
   const [profilePhoto, setProfilePhoto] = useState<File | null>(null);
+  const [nicPhoto, setNicPhoto] = useState<File | null>(null);
   const [selfiePhoto, setSelfiePhoto] = useState<File | null>(null);
 
   useEffect(() => {
@@ -47,44 +47,43 @@ export default function WorkerSetupPage() {
       .catch((err) => console.error("Failed to load reference data", err));
   }, []);
 
-  const handleFileUpload = async (file: File, bucket: string, path: string) => {
-    const fileExt = file.name.split('.').pop();
-    const fileName = `${session?.user?.id}_${path}_${Date.now()}.${fileExt}`;
+  const uploadWorkerFile = async (
+    file: File,
+    type: "NIC" | "SELFIE" | "PROFILE_PHOTO",
+    identityNumber?: string
+  ) => {
+    const formData = new FormData();
+    formData.append("type", type);
+    formData.append("file", file);
+    if (identityNumber) formData.append("nicNumber", identityNumber);
 
-    const { data, error } = await supabase.storage
-      .from(bucket)
-      .upload(fileName, file, { upsert: true });
+    const response = await fetch("/api/user/worker-documents", {
+      method: "POST",
+      body: formData,
+    });
+    const result = await response.json();
 
-    if (error) {
-      console.error("Upload error:", error);
-      throw error;
+    if (!response.ok) {
+      throw new Error(result.error || "Failed to upload file.");
     }
-
-    const { data: publicUrlData } = supabase.storage.from(bucket).getPublicUrl(fileName);
-    return publicUrlData.publicUrl;
   };
 
   const handleSubmit = async () => {
-    if (!fullName || !tradeId || !districtId || !nicNumber) {
-      toast.error("Please fill in all required fields.");
+    if (!fullName || !tradeId || !districtId || !nicNumber || !nicPhoto || !selfiePhoto) {
+      toast.error("Complete the required fields and select both identity documents.");
       return;
     }
 
     setIsLoading(true);
     try {
-      let profilePhotoUrl = "";
-      let selfieUrl = "";
-
-      // Upload files directly to Supabase from the browser
       if (profilePhoto) {
         toast.info("Uploading profile photo...");
-        profilePhotoUrl = await handleFileUpload(profilePhoto, "profiles", "avatar");
+        await uploadWorkerFile(profilePhoto, "PROFILE_PHOTO");
       }
 
-      if (selfiePhoto) {
-        toast.info("Uploading verification selfie...");
-        selfieUrl = await handleFileUpload(selfiePhoto, "kyc-documents", "selfie");
-      }
+      toast.info("Uploading private identity documents...");
+      await uploadWorkerFile(nicPhoto, "NIC", nicNumber);
+      await uploadWorkerFile(selfiePhoto, "SELFIE");
 
       // Save to database
       toast.info("Saving profile...");
@@ -99,19 +98,20 @@ export default function WorkerSetupPage() {
           nicNumber,
           tradeId: parseInt(tradeId),
           districtId: parseInt(districtId),
-          profilePhotoUrl,
-          selfieUrl,
         }),
       });
 
-      if (!res.ok) throw new Error("Failed to save profile");
+      if (!res.ok) {
+        const result = await res.json();
+        throw new Error(result.error || "Failed to save profile.");
+      }
 
       toast.success("Profile setup complete!");
       router.push("/worker/dashboard");
 
     } catch (error) {
       console.error(error);
-      toast.error("An error occurred during setup. Please try again.");
+      toast.error(error instanceof Error ? error.message : "An error occurred during setup.");
     } finally {
       setIsLoading(false);
     }
@@ -242,6 +242,30 @@ export default function WorkerSetupPage() {
                 </div>
 
                 <div className="space-y-2">
+                  <Label>NIC image *</Label>
+                  <div className="border-2 border-dashed border-gray-200 rounded-xl p-8 flex flex-col items-center justify-center text-center relative hover:bg-gray-50 transition-colors">
+                    {nicPhoto ? (
+                      <div className="flex flex-col items-center gap-2">
+                        <CheckCircle2 className="w-8 h-8 text-secondary" />
+                        <span className="font-medium text-gray-900">{nicPhoto.name}</span>
+                      </div>
+                    ) : (
+                      <>
+                        <UploadCloud className="w-10 h-10 text-gray-400 mb-3" />
+                        <p className="text-sm text-gray-600 mb-1">Select a photo or PDF of your NIC</p>
+                        <p className="text-xs text-gray-400">JPG, PNG, WebP, or PDF up to 4 MB</p>
+                      </>
+                    )}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,application/pdf"
+                      onChange={(e) => setNicPhoto(e.target.files?.[0] || null)}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
                   <Label>Selfie with NIC *</Label>
                   <div className="border-2 border-dashed border-gray-200 rounded-xl p-8 flex flex-col items-center justify-center text-center relative hover:bg-gray-50 transition-colors">
                     {selfiePhoto ? (
@@ -252,13 +276,13 @@ export default function WorkerSetupPage() {
                     ) : (
                       <>
                         <UploadCloud className="w-10 h-10 text-gray-400 mb-3" />
-                        <p className="text-sm text-gray-600 mb-1">Click to upload a selfie holding your NIC</p>
-                        <p className="text-xs text-gray-400">Make sure your face and the ID are clearly visible</p>
+                        <p className="text-sm text-gray-600 mb-1">Select a selfie holding your NIC</p>
+                        <p className="text-xs text-gray-400">JPG, PNG, or WebP up to 4 MB</p>
                       </>
                     )}
                     <input
                       type="file"
-                      accept="image/*"
+                      accept="image/jpeg,image/png,image/webp"
                       onChange={(e) => setSelfiePhoto(e.target.files?.[0] || null)}
                       className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                     />

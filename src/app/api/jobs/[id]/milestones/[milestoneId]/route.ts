@@ -14,75 +14,85 @@ export async function PATCH(
     }
 
     const body = await req.json();
-    const { status } = body; // SUBMITTED, APPROVED, RELEASED
+    const status = body.status;
 
-    if (!["SUBMITTED", "APPROVED", "RELEASED"].includes(status)) {
-      return new NextResponse("Invalid status transition", { status: 400 });
+    if (status === "RELEASED") {
+      return NextResponse.json(
+        { error: "Payments are not enabled for this launch." },
+        { status: 409 }
+      );
+    }
+    if (status !== "SUBMITTED" && status !== "APPROVED") {
+      return NextResponse.json({ error: "Invalid status transition." }, { status: 400 });
     }
 
-    // Identify the user's role in this job
-    const [workerProfile, customerProfile] = await Promise.all([
-      db.workerProfile.findUnique({ where: { userId: session.user.id } }),
-      db.customerProfile.findUnique({ where: { userId: session.user.id } }),
-    ]);
+    const milestone = await db.milestone.findFirst({
+      where: { id: milestoneId, jobAssignment: { jobId: id } },
+      include: { jobAssignment: { select: { workerId: true } } },
+    });
+    if (!milestone) {
+      return NextResponse.json({ error: "Milestone not found." }, { status: 404 });
+    }
 
-    // Role-based authorization
     if (status === "SUBMITTED") {
-      // Worker logic
-      if (!workerProfile) return new NextResponse("Forbidden", { status: 403 });
-      
-      const isAssigned = await db.quote.findFirst({
-        where: { jobId: id, workerId: workerProfile.id, status: "ACCEPTED" }
-      });
-      if (!isAssigned) return new NextResponse("Not assigned to this job", { status: 403 });
-
-      const updated = await db.milestone.update({
-        where: { id: milestoneId },
-        data: { status: "SUBMITTED" }
-      });
-      return NextResponse.json(updated);
-    } 
-    
-    if (status === "APPROVED" || status === "RELEASED") {
-      // Customer logic
-      if (!customerProfile) return new NextResponse("Forbidden", { status: 403 });
-
-      const job = await db.job.findUnique({
-        where: { id },
-        include: {
-          assignments: {
-            include: { milestones: true }
-          }
-        }
-      });
-
-      if (!job || job.customerId !== customerProfile.id) {
-        return new NextResponse("Not your job", { status: 403 });
+      if (milestone.jobAssignment.workerId !== session.user.id) {
+        return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+      }
+      if (milestone.status !== "PENDING") {
+        return NextResponse.json({ error: "Milestone is not pending." }, { status: 409 });
       }
 
-      const updated = await db.milestone.update({
-        where: { id: milestoneId },
-        data: { status }
+      const updated = await db.milestone.updateMany({
+        where: { id: milestoneId, status: "PENDING" },
+        data: { status: "SUBMITTED" },
       });
-
-      // Special Logic: If ALL milestones are RELEASED, mark job as COMPLETED
-      if (status === "RELEASED") {
-        const allMilestones = job.assignments.flatMap((a) => a.milestones);
-        const remainingMilestones = allMilestones.filter(
-          (m) => m.id !== milestoneId && m.status !== "RELEASED"
-        );
-        if (remainingMilestones.length === 0) {
-          await db.job.update({
-            where: { id },
-            data: { status: "COMPLETED" }
-          });
-        }
+      if (updated.count !== 1) {
+        return NextResponse.json({ error: "Milestone has already changed." }, { status: 409 });
       }
 
-      return NextResponse.json(updated);
+      return NextResponse.json(
+        await db.milestone.findUnique({ where: { id: milestoneId } })
+      );
     }
 
-    return new NextResponse("Unsupported operation", { status: 400 });
+    const job = await db.job.findFirst({
+      where: { id, customerId: session.user.id },
+    });
+    if (!job) {
+      return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+    }
+    if (milestone.status !== "SUBMITTED") {
+      return NextResponse.json(
+        { error: "Only submitted work can be approved." },
+        { status: 409 }
+      );
+    }
+
+    const updatedMilestone = await db.$transaction(async (tx) => {
+      const updated = await tx.milestone.updateMany({
+        where: { id: milestoneId, status: "SUBMITTED" },
+        data: { status: "APPROVED" },
+      });
+      if (updated.count !== 1) {
+        return null;
+      }
+
+      const unapprovedCount = await tx.milestone.count({
+        where: {
+          jobAssignment: { jobId: id },
+          status: { not: "APPROVED" },
+        },
+      });
+      if (unapprovedCount === 0) {
+        await tx.job.update({ where: { id }, data: { status: "COMPLETED" } });
+      }
+
+      return tx.milestone.findUnique({ where: { id: milestoneId } });
+    });
+    if (!updatedMilestone) {
+      return NextResponse.json({ error: "Milestone has already changed." }, { status: 409 });
+    }
+    return NextResponse.json(updatedMilestone);
   } catch (error) {
     console.error("[MILESTONE_SUBMIT_PATCH]", error);
     return new NextResponse("Internal Error", { status: 500 });

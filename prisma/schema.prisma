@@ -492,3 +492,10 @@ model OtpRecord {
 
   @@index([phoneNumber])
 }
+
+model OtpRateLimit {
+  phoneNumber     String   @id
+  windowStartedAt DateTime @default(now())
+  attempts        Int      @default(0)
+  updatedAt       DateTime @updatedAt
+}

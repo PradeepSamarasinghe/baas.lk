@@ -14,16 +14,27 @@ async function getJob(id: string) {
       trade: true,
       district: true,
       customer: {
-        include: { 
-          user: true,
-          _count: {
-            select: { jobs: true }
-          }
-        }
+        select: {
+          id: true,
+          userId: true,
+          createdAt: true,
+          _count: { select: { jobs: true } },
+        },
       },
       quotes: {
-        include: {
-          worker: true,
+        select: {
+          id: true,
+          workerId: true,
+          price: true,
+          estimatedDays: true,
+          message: true,
+          status: true,
+          worker: {
+            select: {
+              id: true,
+              workerProfile: { select: { verificationStatus: true } },
+            },
+          },
         },
         orderBy: { createdAt: "desc" }
       }
@@ -49,11 +60,12 @@ export default async function JobDetailsPage({ params }: { params: Promise<{ id:
   
   if (session?.user?.id) {
     const profile = await db.workerProfile.findUnique({
-      where: { userId: session.user.id }
+      where: { userId: session.user.id },
+      select: { id: true },
     });
     userWorkerProfile = profile;
     if (profile) {
-      hasQuoted = job.quotes.some(q => q.workerId === profile.id);
+      hasQuoted = job.quotes.some(q => q.workerId === session.user.id);
     }
   }
 
@@ -142,13 +154,15 @@ export default async function JobDetailsPage({ params }: { params: Promise<{ id:
                         <div className="space-y-4 flex-1">
                           <div className="flex items-center gap-3">
                             <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center font-black">
-                              {quote.worker.id.slice(0, 2).toUpperCase()}
+                              {quote.workerId.slice(0, 2).toUpperCase()}
                             </div>
                             <div>
-                              <div className="font-black text-lg">Worker {quote.worker.id.slice(0, 8)}</div>
+                              <div className="font-black text-lg">Worker {quote.workerId.slice(0, 8)}</div>
                               <div className="flex items-center gap-1.5 text-xs font-bold text-zinc-400 uppercase tracking-widest">
                                 <ShieldCheck size={14} className="text-blue-600" />
-                                Verified Pro
+                                {quote.worker.workerProfile?.verificationStatus === "VERIFIED"
+                                  ? "Verified Pro"
+                                  : "Verification pending"}
                               </div>
                             </div>
                           </div>
@@ -266,7 +280,7 @@ export default async function JobDetailsPage({ params }: { params: Promise<{ id:
               </li>
               <li className="flex gap-4">
                 <div className="w-6 h-6 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-[10px] font-black shrink-0">3</div>
-                <p className="text-sm text-zinc-500 font-medium">Agree on milestones for payment safety.</p>
+                <p className="text-sm text-zinc-500 font-medium">Agree on clear work milestones before starting.</p>
               </li>
             </ul>
           </div>

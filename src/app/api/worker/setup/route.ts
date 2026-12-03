@@ -9,6 +9,9 @@ export async function POST(req: NextRequest) {
     if (!session?.user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    if (session.user.role !== "WORKER") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
 
     const data = await req.json();
     const {
@@ -18,9 +21,7 @@ export async function POST(req: NextRequest) {
       baseDailyRate,
       nicNumber,
       tradeId,
-      districtId,
-      profilePhotoUrl,
-      selfieUrl
+      districtId
     } = data;
 
     // Update User name
@@ -38,9 +39,6 @@ export async function POST(req: NextRequest) {
         baseDailyRate,
         nicNumber,
         districtId,
-        ...(profilePhotoUrl && { profilePhotoUrl }),
-        ...(selfieUrl && { selfieUrl }),
-        verificationStatus: "PENDING" // Move to pending since they uploaded KYC
       } as any,
     });
 

@@ -136,19 +136,53 @@ export default function AdminDashboard() {
                   <h4 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
                     <FileImage className="w-4 h-4 text-gray-400" /> Identity Documents
                   </h4>
-                  
-                  <div className="flex-1 bg-gray-100 rounded-2xl overflow-hidden relative mb-6 flex items-center justify-center min-h-[200px]">
-                    {worker.selfieUrl ? (
-                      <>
-                        <img src={worker.selfieUrl} alt="KYC Selfie" className="max-h-64 object-contain" />
-                        <a href={worker.selfieUrl} target="_blank" rel="noreferrer" className="absolute top-4 right-4 bg-black/50 hover:bg-black/70 text-white p-2 rounded-lg backdrop-blur transition-colors">
-                          <ExternalLink className="w-5 h-5" />
+                  <div className="grid flex-1 gap-4 sm:grid-cols-2">
+                    <div className="rounded-2xl bg-gray-100 p-4">
+                      <p className="mb-2 text-sm font-semibold">NIC document</p>
+                      {worker.nicPreviewUrl ? (
+                        <a
+                          href={worker.nicPreviewUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-2 text-sm text-blue-700 underline"
+                        >
+                          Open private document <ExternalLink className="h-4 w-4" />
                         </a>
-                      </>
-                    ) : (
-                      <div className="text-gray-400 flex flex-col items-center">
-                        <FileImage className="w-8 h-8 mb-2 opacity-50" />
-                        <span className="text-sm">No verification image uploaded</span>
+                      ) : (
+                        <p className="text-sm text-gray-500">No NIC document uploaded</p>
+                      )}
+                    </div>
+                    <div className="rounded-2xl bg-gray-100 p-4">
+                      <p className="mb-2 text-sm font-semibold">Selfie</p>
+                      {worker.selfiePreviewUrl ? (
+                        <a href={worker.selfiePreviewUrl} target="_blank" rel="noreferrer">
+                          <img
+                            src={worker.selfiePreviewUrl}
+                            alt="Worker identity selfie"
+                            className="max-h-48 rounded-lg object-contain"
+                          />
+                        </a>
+                      ) : (
+                        <p className="text-sm text-gray-500">No selfie uploaded</p>
+                      )}
+                    </div>
+                    {worker.certificatePreviewUrls?.length > 0 && (
+                      <div className="rounded-2xl bg-gray-100 p-4 sm:col-span-2">
+                        <p className="mb-2 text-sm font-semibold">Certificates</p>
+                        <div className="flex flex-wrap gap-3">
+                          {worker.certificatePreviewUrls.map((url: string, index: number) => (
+                            <a
+                              key={url}
+                              href={url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-2 text-sm text-blue-700 underline"
+                            >
+                              Certificate {index + 1}
+                              <ExternalLink className="h-4 w-4" />
+                            </a>
+                          ))}
+                        </div>
                       </div>
                     )}
                   </div>

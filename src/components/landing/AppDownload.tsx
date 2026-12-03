@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Apple, Play } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import appMockup from "@/assets/app-mockup.png";
 
 const AppDownload = () => {
@@ -28,36 +28,22 @@ const AppDownload = () => {
           {/* Text */}
           <div className="relative z-10 flex-1 text-center md:text-left">
             <span className="inline-block px-4 py-1.5 rounded-full bg-secondary/15 text-secondary text-xs font-semibold uppercase tracking-wider mb-5">
-              Get the App
+              Mobile Friendly
             </span>
             <h2 className="font-display text-3xl md:text-4xl lg:text-[2.75rem] font-extrabold text-primary-foreground mb-5 tracking-tight">
-              Baas.lk in Your Pocket
+              Baas.lk on Your Phone
             </h2>
             <p className="text-primary-foreground/60 max-w-md mb-8 leading-relaxed text-base">
-              Post jobs, discover verified workers, track milestones, and manage payments — all from your phone. Available on iOS and Android.
+              Post jobs, discover workers, and track project milestones from your phone.
             </p>
 
             <div className="flex flex-wrap gap-3 justify-center md:justify-start">
-              <a
-                href="#"
-                className="inline-flex items-center gap-3 px-6 py-3.5 rounded-xl bg-primary-foreground/10 border border-primary-foreground/15 hover:bg-primary-foreground/15 transition-all duration-200 hover:border-primary-foreground/25"
+              <Link
+                href="/auth/login"
+                className="inline-flex items-center rounded-xl bg-secondary px-6 py-3.5 font-semibold text-primary transition-colors hover:bg-secondary/90"
               >
-                <Apple className="w-6 h-6 text-primary-foreground" />
-                <div className="text-left">
-                  <div className="text-[10px] text-primary-foreground/50 leading-none">Download on the</div>
-                  <div className="text-sm font-semibold text-primary-foreground leading-tight">App Store</div>
-                </div>
-              </a>
-              <a
-                href="#"
-                className="inline-flex items-center gap-3 px-6 py-3.5 rounded-xl bg-primary-foreground/10 border border-primary-foreground/15 hover:bg-primary-foreground/15 transition-all duration-200 hover:border-primary-foreground/25"
-              >
-                <Play className="w-6 h-6 text-primary-foreground" />
-                <div className="text-left">
-                  <div className="text-[10px] text-primary-foreground/50 leading-none">Get it on</div>
-                  <div className="text-sm font-semibold text-primary-foreground leading-tight">Google Play</div>
-                </div>
-              </a>
+                Get started
+              </Link>
             </div>
           </div>
 
@@ -66,7 +52,7 @@ const AppDownload = () => {
             <div className="relative w-56 md:w-64">
               <Image
                 src={appMockup}
-                alt="Baas.lk mobile app preview"
+                alt="Baas.lk mobile experience preview"
                 className="w-full h-auto drop-shadow-2xl animate-float"
                 loading="lazy"
               />
