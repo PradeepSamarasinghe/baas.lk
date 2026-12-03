@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
+import { Prisma } from "@prisma/client";
 
 export async function POST(req: Request) {
   try {
@@ -15,18 +16,22 @@ export async function POST(req: Request) {
       return new NextResponse("Missing document type or URL", { status: 400 });
     }
 
-    let updateData = {};
-    if (type === "NIC") updateData = { nicUrl: url, status: "PENDING" };
-    if (type === "SELFIE") updateData = { selfieUrl: url, status: "PENDING" };
-    if (type === "CERTIFICATE") {
-      const profile = await db.workerProfile.findUnique({
-        where: { userId: session.user.id },
-        select: { certificates: true },
-      });
-      updateData = { 
-        certificates: { set: [...(profile?.certificates || []), url] },
-        status: "PENDING"
-      };
+    const updateData: Prisma.WorkerProfileUpdateInput = {
+      verificationStatus: "PENDING",
+    };
+
+    switch (type) {
+      case "NIC":
+        updateData.nicUrl = url;
+        break;
+      case "SELFIE":
+        updateData.selfieUrl = url;
+        break;
+      case "CERTIFICATE":
+        updateData.certificates = { push: url };
+        break;
+      default:
+        return new NextResponse("Invalid document type", { status: 400 });
     }
 
     const workerProfile = await db.workerProfile.update({

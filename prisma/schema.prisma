@@ -158,7 +158,9 @@ model WorkerProfile {
   baseDailyRate      Decimal?           @db.Decimal(10,2)
   verificationStatus VerificationStatus @default(UNVERIFIED)
   nicNumber          String?
+  nicUrl             String?
   selfieUrl          String?
+  certificates       String[]           @default([])
   profilePhotoUrl    String?
   avgRating          Decimal            @default(0) @db.Decimal(3,2)
   totalReviews       Int                @default(0)
