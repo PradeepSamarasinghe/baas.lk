@@ -1,57 +1,50 @@
-import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
+import { db } from "@/lib/db";
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
   try {
     const session = await auth();
-    if (!session || !session.user) {
-      return new NextResponse("Unauthorized", { status: 401 });
+    
+    if (!session?.user?.id || session.user.role !== "WORKER") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // Must be a worker to submit a quote
-    const workerProfile = await db.workerProfile.findUnique({
-      where: { userId: session.user.id }
-    });
+    const { jobId, price, estimatedDays, message } = await req.json();
 
-    if (!workerProfile) {
-      return new NextResponse("Worker profile not found. You must be a worker to submit a quote.", { status: 403 });
+    // Verify job exists and is OPEN
+    const job = await db.job.findUnique({ where: { id: jobId } as any });
+    if (!job || job.status !== "OPEN") {
+      return NextResponse.json({ error: "Job is not open for quoting" }, { status: 400 });
     }
 
-    const body = await req.json();
-    const { jobId, amount, description } = body;
-
-    if (!jobId || !amount) {
-      return new NextResponse("Job ID and Amount are required", { status: 400 });
-    }
-
-    // Check if worker already quoted on this job
-    const existingQuote = await db.quote.findUnique({
+    // Check if quote already exists
+    const existingQuote = await db.quote.findFirst({
       where: {
-        jobId_workerId: {
-          jobId,
-          workerId: workerProfile.id,
-        }
-      }
+        jobId: jobId,
+        workerId: session.user.id
+      } as any
     });
 
     if (existingQuote) {
-      return new NextResponse("You have already submitted a quote for this job.", { status: 400 });
+      return NextResponse.json({ error: "You have already quoted for this job" }, { status: 400 });
     }
 
+    // Create quote
     const quote = await db.quote.create({
       data: {
         jobId,
-        workerId: workerProfile.id,
-        amount: parseFloat(amount),
-        description,
+        workerId: session.user.id,
+        price,
+        estimatedDays,
+        message,
         status: "PENDING"
-      }
+      } as any
     });
 
-    return NextResponse.json(quote);
+    return NextResponse.json({ success: true, quoteId: quote.id });
   } catch (error) {
-    console.error("[QUOTES_POST]", error);
-    return new NextResponse("Internal Error", { status: 500 });
+    console.error("[QUOTE POST ERROR]", error);
+    return NextResponse.json({ error: "Failed to submit quote" }, { status: 500 });
   }
 }
