@@ -34,9 +34,6 @@ export default async function DashboardPage() {
     },
     include: {
       customer: true,
-      milestones: {
-        orderBy: { order: "asc" }
-      },
       quotes: {
         where: { status: "ACCEPTED" },
         include: { worker: true }
