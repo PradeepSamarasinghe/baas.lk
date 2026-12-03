@@ -1,149 +1,168 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Star, BadgeCheck, MapPin, Briefcase } from "lucide-react";
+import { ArrowLeft, ArrowRight, Star, MapPin, BadgeCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const workers = [
-  {
-    name: "Ruwan Silva",
-    trade: "Master Mason",
-    location: "Colombo",
-    rating: 4.9,
-    reviews: 128,
-    jobs: 340,
-    skills: ["Brickwork", "Plastering", "Tiling"],
-    avatar: "RS",
-    color: "from-amber-500 to-orange-600",
-  },
-  {
-    name: "Kamal Perera",
-    trade: "Electrician",
-    location: "Kandy",
-    rating: 4.8,
-    reviews: 96,
-    jobs: 215,
-    skills: ["Wiring", "Panel Installation", "Solar"],
-    avatar: "KP",
-    color: "from-blue-500 to-cyan-500",
-  },
-  {
-    name: "Nimal Jayasinghe",
-    trade: "Plumber",
-    location: "Galle",
-    rating: 4.9,
-    reviews: 74,
-    jobs: 180,
-    skills: ["Pipe Fitting", "Drainage", "Water Tanks"],
-    avatar: "NJ",
-    color: "from-sky-500 to-blue-600",
-  },
-  {
-    name: "Pradeep Kumara",
-    trade: "Carpenter",
-    location: "Negombo",
-    rating: 4.7,
-    reviews: 63,
-    jobs: 152,
-    skills: ["Furniture", "Roofing", "Doors & Windows"],
-    avatar: "PK",
-    color: "from-emerald-500 to-teal-600",
-  },
+  { name: "Ruwan Silva", trade: "Master Mason", location: "Colombo", rating: 4.9, jobs: 340, image: "https://picsum.photos/400/400?random=11" },
+  { name: "Kasun Perera", trade: "Electrician", location: "Kandy", rating: 4.8, jobs: 280, image: "https://picsum.photos/400/400?random=12" },
+  { name: "Nimal Jayasinghe", trade: "Plumber", location: "Galle", rating: 4.7, jobs: 190, image: "https://picsum.photos/400/400?random=13" },
+  { name: "Ajith Kumara", trade: "Carpenter", location: "Negombo", rating: 4.9, jobs: 410, image: "https://picsum.photos/400/400?random=14" },
+  { name: "Saman Kumara", trade: "Painter", location: "Kurunegala", rating: 4.6, jobs: 150, image: "https://picsum.photos/400/400?random=15" },
 ];
 
 const FeaturedWorkers = () => {
   const [visible, setVisible] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const obs = new IntersectionObserver(
       ([e]) => e.isIntersecting && setVisible(true),
       { threshold: 0.1 }
     );
-    if (ref.current) obs.observe(ref.current);
+    if (sectionRef.current) obs.observe(sectionRef.current);
     return () => obs.disconnect();
   }, []);
 
+  const scroll = (direction: 'left' | 'right') => {
+    if (scrollRef.current) {
+      const scrollAmount = 350;
+      scrollRef.current.scrollBy({
+        left: direction === 'left' ? -scrollAmount : scrollAmount,
+        behavior: 'smooth'
+      });
+    }
+  };
+
   return (
-    <section className="section-padding" ref={ref}>
-      <div className="container mx-auto px-4">
-        <div className="section-header">
-          <span className="inline-block px-4 py-1.5 rounded-full bg-secondary/10 text-secondary text-xs font-semibold uppercase tracking-wider mb-4">
-            Top Professionals
-          </span>
-          <h2 className="font-display text-3xl md:text-4xl lg:text-[2.75rem] font-extrabold text-foreground mb-4">
-            Featured Verified Workers
-          </h2>
-          <p className="text-muted-foreground max-w-lg mx-auto text-base">
-            Meet some of our highest-rated, fully verified professionals ready to take on your next project.
-          </p>
+    <section id="workers" className="relative py-32 bg-primary overflow-hidden" ref={sectionRef}>
+      
+      {/* ── White Brush Stroke Top Edge ── */}
+      <div className="absolute top-0 left-0 w-full leading-none z-20 text-white rotate-180">
+        <svg 
+          viewBox="0 0 1200 120" 
+          preserveAspectRatio="none" 
+          className="relative block w-full h-[60px] md:h-[90px]"
+          fill="currentColor"
+        >
+          <path d="M0,80 C150,120 350,0 600,60 C850,120 1050,40 1200,80 L1200,120 L0,120 Z" />
+          <path d="M0,95 C250,135 450,20 700,75 C950,135 1150,60 1200,95 L1200,120 L0,120 Z" opacity="0.5" />
+          <path d="M0,105 C300,140 500,40 800,90 C1050,140 1150,80 1200,105 L1200,120 L0,120 Z" opacity="0.3" />
+        </svg>
+      </div>
+
+      <div className="container mx-auto px-4 relative z-10 pt-10">
+
+        {/* Header & Controls */}
+        <div className={`flex flex-col md:flex-row md:items-end md:justify-between mb-16 gap-8 transition-all duration-700 ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}>
+          <div className="max-w-xl">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-12 h-[2px] bg-secondary"></div>
+              <span className="text-secondary font-bold text-lg tracking-wider uppercase">Top Talent</span>
+            </div>
+            <h2 className="font-display text-4xl md:text-5xl font-bold text-white mb-4 leading-tight">
+              Explore Verified Workers
+            </h2>
+            <p className="text-white/80 text-lg">
+              Hire the best-rated professionals with proven track records.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <button 
+              onClick={() => scroll('left')}
+              className="w-14 h-14 rounded-full border-2 border-secondary text-secondary flex items-center justify-center hover:bg-secondary hover:text-primary transition-colors"
+            >
+              <ArrowLeft className="w-6 h-6" />
+            </button>
+            <button 
+              onClick={() => scroll('right')}
+              className="w-14 h-14 rounded-full border-2 border-secondary text-secondary flex items-center justify-center hover:bg-secondary hover:text-primary transition-colors"
+            >
+              <ArrowRight className="w-6 h-6" />
+            </button>
+          </div>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 max-w-6xl mx-auto">
-          {workers.map((w, i) => (
-            <div
-              key={w.name}
-              className={`group bg-card border border-border rounded-2xl p-5 shadow-card transition-all duration-700 hover:shadow-[var(--shadow-lg)] hover:-translate-y-1.5 ${
-                visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
-              }`}
-              style={{ transitionDelay: `${i * 100}ms` }}
+        {/* Scrollable Container */}
+        <div 
+          ref={scrollRef}
+          className={`flex gap-6 overflow-x-auto snap-x snap-mandatory hide-scrollbar pb-8 transition-all duration-700 delay-300 ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}
+          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+        >
+          {workers.map((worker, idx) => (
+            <div 
+              key={worker.name} 
+              className="min-w-[280px] md:min-w-[320px] w-[280px] md:w-[320px] snap-start flex-shrink-0 bg-white rounded-3xl overflow-hidden shadow-2xl group hover:-translate-y-2 transition-transform duration-300"
             >
-              {/* Avatar & Verified Badge */}
-              <div className="flex items-center gap-3 mb-4">
-                <div className={`relative w-12 h-12 rounded-full bg-gradient-to-br ${w.color} flex items-center justify-center shrink-0 ring-2 ring-background shadow-sm`}>
-                  <span className="text-sm font-bold text-primary-foreground">{w.avatar}</span>
-                  <div className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-card flex items-center justify-center shadow-sm">
-                    <BadgeCheck className="w-4 h-4 text-secondary fill-secondary/20" />
+              <div className="relative h-64 overflow-hidden">
+                <img 
+                  src={worker.image} 
+                  alt={worker.name} 
+                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                />
+                <div className="absolute top-4 left-4 px-3 py-1 bg-white rounded-full flex items-center gap-1.5 shadow-md">
+                  <BadgeCheck className="w-4 h-4 text-primary" />
+                  <span className="text-xs font-bold text-primary tracking-wide uppercase">Verified</span>
+                </div>
+              </div>
+              
+              <div className="p-6">
+                <div className="flex justify-between items-start mb-2">
+                  <h3 className="font-display text-2xl font-bold text-primary">
+                    {worker.name}
+                  </h3>
+                  <div className="flex items-center gap-1 bg-secondary/20 px-2 py-1 rounded-md">
+                    <Star className="w-4 h-4 fill-primary text-primary" />
+                    <span className="text-primary font-bold text-sm">{worker.rating}</span>
                   </div>
                 </div>
-                <div className="min-w-0">
-                  <h3 className="font-display font-bold text-foreground text-sm truncate">{w.name}</h3>
-                  <p className="text-xs text-muted-foreground">{w.trade}</p>
+                
+                <p className="text-primary/70 font-semibold mb-4 text-[15px]">
+                  {worker.trade}
+                </p>
+                
+                <div className="flex items-center justify-between pt-4 border-t border-gray-100">
+                  <div className="flex items-center gap-1.5 text-primary/60">
+                    <MapPin className="w-4 h-4" />
+                    <span className="text-sm font-medium">{worker.location}</span>
+                  </div>
+                  <div className="text-sm font-bold text-primary">
+                    {worker.jobs} Jobs
+                  </div>
                 </div>
-              </div>
 
-              {/* Meta info */}
-              <div className="flex items-center gap-3 mb-4 text-xs text-muted-foreground">
-                <span className="flex items-center gap-1">
-                  <MapPin className="w-3 h-3" />
-                  {w.location}
-                </span>
-                <span className="flex items-center gap-1">
-                  <Briefcase className="w-3 h-3" />
-                  {w.jobs} jobs
-                </span>
+                <Button className="w-full mt-6 bg-secondary text-primary font-bold rounded-full hover:bg-secondary/90 transition-all text-[15px]">
+                  View Profile
+                </Button>
               </div>
-
-              {/* Rating */}
-              <div className="flex items-center gap-2 mb-4 px-3 py-2 rounded-lg bg-muted/50">
-                <div className="flex items-center gap-1">
-                  <Star className="w-3.5 h-3.5 fill-secondary text-secondary" />
-                  <span className="text-sm font-bold text-foreground">{w.rating}</span>
-                </div>
-                <span className="text-[11px] text-muted-foreground">
-                  ({w.reviews} reviews)
-                </span>
-              </div>
-
-              {/* Skills */}
-              <div className="flex flex-wrap gap-1.5 mb-4">
-                {w.skills.map((skill) => (
-                  <span
-                    key={skill}
-                    className="px-2.5 py-1 rounded-full bg-muted text-muted-foreground text-[10px] font-medium"
-                  >
-                    {skill}
-                  </span>
-                ))}
-              </div>
-
-              {/* CTA */}
-              <button className="w-full py-2.5 rounded-xl border border-border text-xs font-semibold text-foreground hover:bg-gradient-accent hover:text-accent-foreground hover:border-transparent hover:shadow-glow transition-all duration-300">
-                View Profile
-              </button>
             </div>
           ))}
         </div>
+
       </div>
+
+      {/* ── White Brush Stroke Bottom Edge ── */}
+      <div className="absolute bottom-0 left-0 w-full leading-none z-20 text-white">
+        <svg 
+          viewBox="0 0 1200 120" 
+          preserveAspectRatio="none" 
+          className="relative block w-full h-[60px] md:h-[90px]"
+          fill="currentColor"
+        >
+          <path d="M0,80 C150,120 350,0 600,60 C850,120 1050,40 1200,80 L1200,120 L0,120 Z" />
+          <path d="M0,95 C250,135 450,20 700,75 C950,135 1150,60 1200,95 L1200,120 L0,120 Z" opacity="0.5" />
+          <path d="M0,105 C300,140 500,40 800,90 C1050,140 1150,80 1200,105 L1200,120 L0,120 Z" opacity="0.3" />
+        </svg>
+      </div>
+
+      <style>{`
+        .hide-scrollbar::-webkit-scrollbar {
+          display: none;
+        }
+      `}</style>
     </section>
   );
 };
