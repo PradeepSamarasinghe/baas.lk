@@ -8,22 +8,22 @@ import heroWorkers from "@/assets/hero-workers.jpg";
 
 const slides = [
   {
-    src: heroWorkers,
+    src: "/images/Friendly_Consultation.png",
     alt: "A team of local tradespeople at a construction site",
     caption: "Skilled people. Solid work.",
   },
   {
-    src: "/images/about_us_handshake.png",
+    src: "/images/Kitchen_Plumbing.png",
     alt: "A homeowner and a service professional greeting each other",
     caption: "Good work starts with trust.",
   },
   {
-    src: "/handyman_working.png",
+    src: "/images/Electrician_Explaining.png",
     alt: "A plumber repairing a kitchen sink",
     caption: "Help for the jobs that matter.",
   },
   {
-    src: "/images/services/carpenter.png",
+    src: "/images/Family_Shelving.png",
     alt: "A carpenter carefully crafting a piece of furniture",
     caption: "Craftsmanship for every home.",
   },
