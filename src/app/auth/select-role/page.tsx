@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 export default function SelectRolePage() {
   const router = useRouter();
-  const { data: session, update } = useSession();
+  const { update } = useSession();
   const [selectedRole, setSelectedRole] = useState<"CUSTOMER" | "WORKER" | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -34,7 +34,7 @@ export default function SelectRolePage() {
       } else {
         toast.error("Failed to save role");
       }
-    } catch (error) {
+    } catch {
       toast.error("Something went wrong");
     } finally {
       setIsLoading(false);
@@ -62,10 +62,12 @@ export default function SelectRolePage() {
         {/* Role Cards */}
         <div className="grid md:grid-cols-2 gap-6 mb-10">
           {/* Customer Card */}
-          <div 
+          <button
+            type="button"
+            aria-pressed={selectedRole === "CUSTOMER"}
             onClick={() => setSelectedRole("CUSTOMER")}
             className={cn(
-              "bg-white p-8 rounded-3xl border-2 cursor-pointer transition-all duration-300 group",
+              "w-full text-left bg-white p-8 rounded-3xl border-2 cursor-pointer transition-all duration-300 group",
               selectedRole === "CUSTOMER" 
                 ? "border-secondary shadow-[0_0_0_4px_rgba(204,255,0,0.2)]" 
                 : "border-gray-100 hover:border-gray-200 hover:shadow-md"
@@ -84,13 +86,15 @@ export default function SelectRolePage() {
             <p className="text-gray-500 text-sm leading-relaxed">
               Post jobs, request quotes, and hire verified construction professionals for your home or business projects.
             </p>
-          </div>
+          </button>
 
           {/* Worker Card */}
-          <div 
+          <button
+            type="button"
+            aria-pressed={selectedRole === "WORKER"}
             onClick={() => setSelectedRole("WORKER")}
             className={cn(
-              "bg-white p-8 rounded-3xl border-2 cursor-pointer transition-all duration-300 group",
+              "w-full text-left bg-white p-8 rounded-3xl border-2 cursor-pointer transition-all duration-300 group",
               selectedRole === "WORKER" 
                 ? "border-secondary shadow-[0_0_0_4px_rgba(204,255,0,0.2)]" 
                 : "border-gray-100 hover:border-gray-200 hover:shadow-md"
@@ -109,7 +113,7 @@ export default function SelectRolePage() {
             <p className="text-gray-500 text-sm leading-relaxed">
               Create a professional profile, receive job leads, send quotes, and build your reputation on Baas.lk.
             </p>
-          </div>
+          </button>
         </div>
 
         {/* Action Button */}

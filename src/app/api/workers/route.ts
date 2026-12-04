@@ -16,21 +16,23 @@ export async function GET(req: Request) {
           : undefined,
         district: district ? { is: { name: district } } : undefined,
       },
-      include: {
-        district: {
-          select: { name: true },
-        },
+      select: {
+        id: true,
+        bio: true,
+        yearsExperience: true,
+        baseDailyRate: true,
+        verificationStatus: true,
+        avgRating: true,
+        totalReviews: true,
+        jobsCompleted: true,
+        profilePhotoUrl: true,
+        isAvailable: true,
+        createdAt: true,
+        district: { select: { name: true } },
         trades: {
-          include: {
-            trade: {
-              select: { name: true },
-            },
-          },
-        },
-        user: {
           select: {
-            phone: true,
-          }
+            trade: { select: { name: true } },
+          },
         },
         _count: {
           select: { reviews: true }

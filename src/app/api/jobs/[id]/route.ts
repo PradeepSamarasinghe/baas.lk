@@ -12,14 +12,29 @@ export async function GET(
 
     const job = await db.job.findUnique({
       where: { id: jobId },
-      include: {
-        trade: true,
-        district: true,
-        media: true,
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        budgetMin: true,
+        budgetMax: true,
+        urgency: true,
+        status: true,
+        createdAt: true,
+        trade: { select: { name: true } },
+        district: { select: { name: true } },
+        media: {
+          select: { id: true, mediaType: true, mediaUrl: true },
+        },
         customer: {
-          include: { user: true }
-        }
-      } as any
+          select: {
+            id: true,
+            userId: true,
+            createdAt: true,
+            _count: { select: { jobs: true } },
+          },
+        },
+      },
     });
 
     if (!job) {

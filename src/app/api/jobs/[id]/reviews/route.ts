@@ -28,7 +28,7 @@ export async function POST(
       }
     });
 
-    if (!job || job.customerId !== customerProfile.id) {
+    if (!job || job.customerId !== session.user.id) {
       return new NextResponse("Job not found or not owned by you.", { status: 404 });
     }
 
@@ -44,17 +44,20 @@ export async function POST(
     const body = await req.json();
     const { rating, comment } = body;
 
-    if (!rating || rating < 1 || rating > 5) {
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
       return new NextResponse("Invalid rating. Must be between 1 and 5.", { status: 400 });
+    }
+    if (comment !== undefined && comment !== null && typeof comment !== "string") {
+      return new NextResponse("Invalid review text.", { status: 400 });
     }
 
     const review = await db.review.create({
       data: {
         jobId: id,
         workerId: acceptedQuote.workerId,
-        customerId: customerProfile.id,
+        customerId: session.user.id,
         rating,
-        reviewText: comment
+        reviewText: typeof comment === "string" ? comment.trim() || null : null,
       }
     });
 

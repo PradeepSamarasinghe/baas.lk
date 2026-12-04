@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { 
+    const {
       title, 
       description, 
       tradeId, 
@@ -20,6 +20,29 @@ export async function POST(req: NextRequest) {
       urgency, 
       mediaUrls 
     } = await req.json();
+
+    if (
+      !Array.isArray(mediaUrls ?? []) ||
+      (mediaUrls?.length ?? 0) > 5 ||
+      (mediaUrls ?? []).some((mediaUrl: unknown) => {
+        if (typeof mediaUrl !== "string" || !process.env.NEXT_PUBLIC_SUPABASE_URL) {
+          return true;
+        }
+        try {
+          const projectUrl = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL);
+          const submittedUrl = new URL(mediaUrl);
+          const allowedPath = `/storage/v1/object/public/job-media/${session.user.id}/`;
+          return (
+            submittedUrl.origin !== projectUrl.origin ||
+            !submittedUrl.pathname.startsWith(allowedPath)
+          );
+        } catch {
+          return true;
+        }
+      })
+    ) {
+      return NextResponse.json({ error: "Invalid job images." }, { status: 400 });
+    }
 
     // The Customer Profile userId is the same as the session user.id
     const job = await db.job.create({

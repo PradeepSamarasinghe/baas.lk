@@ -9,7 +9,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { ArrowLeft, Loader2, UploadCloud, X, Home } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/lib/supabase";
 import Link from "next/link";
 
 export default function PostJobPage() {
@@ -56,16 +55,14 @@ export default function PostJobPage() {
   };
 
   const uploadMediaToSupabase = async (file: File) => {
-    const fileExt = file.name.split('.').pop();
-    const fileName = `${session?.user?.id}_job_${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
-    
-    const { data, error } = await supabase.storage
-      .from('job-media')
-      .upload(fileName, file, { upsert: true });
-
-    if (error) throw error;
-    const { data: publicUrlData } = supabase.storage.from('job-media').getPublicUrl(fileName);
-    return publicUrlData.publicUrl;
+    const formData = new FormData();
+    formData.append("file", file);
+    const response = await fetch("/api/jobs/media", { method: "POST", body: formData });
+    const result = await response.json();
+    if (!response.ok) {
+      throw new Error(result.error || "Failed to upload image.");
+    }
+    return result.url as string;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

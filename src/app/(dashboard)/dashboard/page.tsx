@@ -26,28 +26,63 @@ export default async function DashboardPage() {
     where: {
       status: { in: ["ASSIGNED", "IN_PROGRESS"] },
       ...(role === "CUSTOMER" && customerProfile
-        ? { customerId: customerProfile.id } 
+        ? { customerId: session.user.id }
         : role === "WORKER" && workerProfile
-        ? { quotes: { some: { workerId: workerProfile.id, status: "ACCEPTED" } } }
+        ? { quotes: { some: { workerId: session.user.id, status: "ACCEPTED" } } }
         : { id: "none" } // Should not happen given the role check
       )
     },
     include: {
-      customer: true,
+      trade: { select: { name: true } },
+      district: { select: { name: true } },
+      customer: { select: { user: { select: { fullName: true } } } },
       quotes: {
         where: { status: "ACCEPTED" },
-        include: { worker: true }
-      }
+        select: {
+          worker: {
+            select: {
+              fullName: true,
+              workerProfile: {
+                select: { district: { select: { name: true } } },
+              },
+            },
+          },
+        },
+      },
+      assignments: {
+        include: {
+          milestones: { orderBy: { sequenceNo: "asc" } },
+        },
+      },
     },
     orderBy: { updatedAt: "desc" }
   }) : [];
+  const displayJobs = activeJobs.map((job) => ({
+    ...job,
+    trade: job.trade.name,
+    district: job.district.name,
+    milestones: job.assignments.flatMap((assignment) => assignment.milestones),
+  }));
+  const openMilestones = displayJobs
+    .flatMap((job) => job.milestones)
+    .filter((milestone) => milestone.status !== "APPROVED").length;
+  const completedJobs = role
+    ? await db.job.count({
+        where: {
+          status: "COMPLETED",
+          ...(role === "CUSTOMER"
+            ? { customerId: session.user.id }
+            : { assignments: { some: { workerId: session.user.id } } }),
+        },
+      })
+    : 0;
 
   return (
     <div className="space-y-6 text-foreground">
       <div>
         <h1 className="text-3xl font-bold font-display">Dashboard</h1>
         <p className="text-muted-foreground">
-          Welcome back, {session.user.name || "User"}. You have {activeJobs.length} active jobs.
+          Welcome back, {session.user.name || "User"}.           You have {displayJobs.length} active jobs.
         </p>
       </div>
 
@@ -58,16 +93,16 @@ export default async function DashboardPage() {
             <Briefcase className="w-4 h-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{activeJobs.length}</div>
+            <div className="text-2xl font-bold">{displayJobs.length}</div>
           </CardContent>
         </Card>
         <Card className="bg-card/50 backdrop-blur-sm">
           <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-            <CardTitle className="text-sm font-medium">Pending Payments</CardTitle>
+            <CardTitle className="text-sm font-medium">Open Milestones</CardTitle>
             <Clock className="w-4 h-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">LKR 0</div>
+            <div className="text-2xl font-bold">{openMilestones}</div>
           </CardContent>
         </Card>
         <Card className="bg-card/50 backdrop-blur-sm">
@@ -76,14 +111,14 @@ export default async function DashboardPage() {
             <CheckCircle2 className="w-4 h-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">0</div>
+            <div className="text-2xl font-bold">{completedJobs}</div>
           </CardContent>
         </Card>
       </div>
 
       <div className="space-y-4">
         <h2 className="text-xl font-semibold font-display">Active Job Tracking</h2>
-        {activeJobs.length === 0 ? (
+        {displayJobs.length === 0 ? (
           <Card className="py-12 border-dashed">
             <CardContent className="flex flex-col items-center justify-center text-center">
               <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mb-4">
@@ -99,7 +134,7 @@ export default async function DashboardPage() {
           </Card>
         ) : (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-1">
-            {activeJobs.map((job) => (
+            {displayJobs.map((job) => (
               <ActiveJobCard key={job.id} job={job} userRole={role!} />
             ))}
           </div>

@@ -5,7 +5,7 @@ import { Card, CardHeader, CardTitle, CardContent, CardFooter, CardDescription }
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, Circle, Clock, ArrowRight, ShieldCheck, DollarSign } from "lucide-react";
+import { CheckCircle2, Circle, Clock, ArrowRight, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
@@ -19,13 +19,13 @@ export default function ActiveJobCard({ job, userRole }: ActiveJobCardProps) {
   const [loading, setLoading] = useState<string | null>(null);
 
   const milestones = job.milestones || [];
-  const paidMilestones = milestones.filter((m: any) => m.status === "PAID");
+  const approvedMilestones = milestones.filter((m: any) => m.status === "APPROVED");
   const progress = milestones.length > 0 
-    ? (paidMilestones.length / milestones.length) * 100 
+    ? (approvedMilestones.length / milestones.length) * 100
     : 0;
 
   const currentMilestone = milestones.find((m: any) => 
-    m.status === "PENDING" || m.status === "SUBMITTED" || m.status === "APPROVED"
+    m.status === "PENDING" || m.status === "SUBMITTED"
   );
 
   const handleUpdateMilestone = async (milestoneId: string, status: string) => {
@@ -39,7 +39,7 @@ export default function ActiveJobCard({ job, userRole }: ActiveJobCardProps) {
 
       if (!res.ok) throw new Error("Failed to update milestone");
 
-      toast.success(`Milestone updated to ${status}`);
+      toast.success("Milestone updated.");
       router.refresh();
     } catch (error) {
       toast.error("An error occurred");
@@ -116,24 +116,13 @@ export default function ActiveJobCard({ job, userRole }: ActiveJobCardProps) {
                   </Button>
                 )}
 
-                {userRole === "CUSTOMER" && currentMilestone.status === "APPROVED" && (
-                  <Button 
-                    size="sm" 
-                    className="bg-secondary text-secondary-foreground hover:bg-secondary/90 font-bold"
-                    onClick={() => handleUpdateMilestone(currentMilestone.id, "PAID")}
-                    disabled={!!loading}
-                  >
-                    <DollarSign className="w-4 h-4 mr-1" />
-                    {loading === currentMilestone.id ? "Confirming..." : "Confirm Paid"}
-                  </Button>
-                )}
               </div>
             </div>
           </div>
         ) : (
           <div className="flex items-center gap-2 p-4 rounded-lg bg-secondary/10 border border-secondary/20">
             <ShieldCheck className="w-5 h-5 text-secondary" />
-            <span className="text-sm font-medium text-secondary">All milestones completed. Waiting for final review.</span>
+            <span className="text-sm font-medium text-secondary">All milestones have been approved.</span>
           </div>
         )}
 
@@ -145,13 +134,13 @@ export default function ActiveJobCard({ job, userRole }: ActiveJobCardProps) {
             </div>
             <span>
               {userRole === "CUSTOMER" 
-                ? `Worker: ${job.quotes?.[0]?.worker?.district || "Assigned"}` 
-                : `Customer: ${job.customer?.user?.phoneNumber || "Private"}`}
+                ? `Worker: ${job.quotes?.[0]?.worker?.fullName || "Assigned"}`
+                : `Customer: ${job.customer?.user?.fullName || "Customer"}`}
             </span>
           </div>
           <div className="flex items-center gap-1">
             <Clock className="w-4 h-4" />
-            <span>Updated 2 days ago</span>
+            <span>Updated {new Date(job.updatedAt).toLocaleDateString()}</span>
           </div>
         </div>
       </CardContent>
