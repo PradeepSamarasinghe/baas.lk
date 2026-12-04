@@ -43,7 +43,7 @@ const services = [
 
 const WorkerCategories = () => {
   return (
-    <section id="services" className="py-24 bg-white overflow-hidden">
+    <section id="services" className="scroll-mt-20 py-24 bg-white overflow-hidden">
       <div className="container mx-auto px-4 max-w-6xl">
 
         {/* Header */}

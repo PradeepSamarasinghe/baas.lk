@@ -1,7 +1,22 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Phone, MapPin, Clock, Facebook, Linkedin, Youtube, Twitter, Menu, X } from "lucide-react";
+import Link from "next/link";
+import {
+  Facebook,
+  Linkedin,
+  Menu,
+  Twitter,
+  X,
+  Youtube,
+} from "lucide-react";
+
+const socialNetworks = [
+  { icon: Facebook, label: "Facebook" },
+  { icon: Linkedin, label: "LinkedIn" },
+  { icon: Youtube, label: "YouTube" },
+  { icon: Twitter, label: "X" },
+];
 
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
@@ -14,20 +29,26 @@ const Navbar = () => {
   }, []);
 
   const links = [
-    { label: "Home", href: "#" },
-    { label: "About Us", href: "#about" },
-    { label: "Our Services", href: "#services" },
-    { label: "Our Project", href: "#projects" },
-    { label: "Contact", href: "#contact" },
+    { label: "Home", href: "#home" },
+    { label: "How It Works", href: "#how-it-works" },
+    { label: "Services", href: "#services" },
+    { label: "Find Workers", href: "/workers" },
+    { label: "FAQ", href: "#faq" },
   ];
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault();
-    if (href === "#") {
+    if (href === "#home") {
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
-      const el = document.querySelector(href);
-      if (el) el.scrollIntoView({ behavior: "smooth" });
+      const el = document.getElementById(href.slice(1));
+      if (el) {
+        const headerOffset = window.matchMedia("(min-width: 768px)").matches
+          ? 108
+          : 72;
+        const top = el.getBoundingClientRect().top + window.scrollY - headerOffset;
+        window.scrollTo({ top, behavior: "smooth" });
+      }
     }
     setMobileOpen(false);
   };
@@ -38,33 +59,21 @@ const Navbar = () => {
       {/* ── Top Info Bar ── */}
       <div className="bg-white border-b border-gray-100 hidden md:block">
         <div className="container mx-auto px-4 flex items-center justify-between h-9">
-          <div className="flex items-center gap-6 text-[13px] text-gray-500">
-            <div className="flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-secondary flex-shrink-0" />
-              <span>Colombo 07, Western Province, Sri Lanka</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-secondary flex-shrink-0" />
-              <span>8:00 AM To 10:00 PM</span>
-            </div>
+          <div className="text-[13px] text-gray-500">
+            Home-service marketplace for customers and workers
           </div>
           <div className="flex items-center gap-3 text-[13px] text-gray-500">
             <span className="font-medium">Follow Us:</span>
-            {[
-              { icon: Facebook, label: "Facebook" },
-              { icon: Linkedin, label: "LinkedIn" },
-              { icon: Youtube, label: "YouTube" },
-              { icon: Twitter, label: "X" },
-            ].map(({ icon: Icon, label }) => (
-              <a
-                key={label}
-                href="#"
-                aria-label={label}
-                className="w-7 h-7 rounded-full bg-primary flex items-center justify-center text-white hover:bg-secondary hover:text-primary transition-all duration-200"
-              >
-                <Icon className="w-3.5 h-3.5" />
-              </a>
-            ))}
+            <div className="flex items-center gap-2" aria-hidden="true">
+              {socialNetworks.map(({ icon: Icon, label }) => (
+                <span
+                  key={label}
+                  className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-white"
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                </span>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -84,8 +93,8 @@ const Navbar = () => {
               style={{ clipPath: "polygon(0 0, 100% 0, 82% 100%, 0 100%)" }}
             />
             <a
-              href="#"
-              onClick={(e) => handleClick(e, "#")}
+              href="#home"
+              onClick={(e) => handleClick(e, "#home")}
               className="relative z-10 flex items-center gap-2.5 pl-5 pr-14"
             >
               {/* Triangle icon in lime box */}
@@ -110,36 +119,59 @@ const Navbar = () => {
           </div>
 
           {/* Desktop Nav Links */}
-          <div className="hidden md:flex items-center gap-0.5 ml-6 flex-1">
+          <div className="hidden lg:flex items-center gap-0.5 ml-6 flex-1">
             {links.map((l) => (
-              <a
-                key={l.href}
-                href={l.href}
-                onClick={(e) => handleClick(e, l.href)}
-                className="px-4 py-2 text-[15px] font-semibold text-gray-700 hover:text-primary transition-colors duration-200 relative group"
-              >
-                {l.label}
-                <span className="absolute bottom-0 left-4 right-4 h-[2px] bg-secondary scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left rounded-full" />
-              </a>
+              l.href.startsWith("#") ? (
+                <a
+                  key={l.href}
+                  href={l.href}
+                  onClick={(e) => handleClick(e, l.href)}
+                  className="px-3 py-2 text-sm font-semibold text-gray-700 hover:text-primary transition-colors duration-200 relative group"
+                >
+                  {l.label}
+                  <span className="absolute bottom-0 left-3 right-3 h-[2px] bg-secondary scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left rounded-full" />
+                </a>
+              ) : (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  className="px-3 py-2 text-sm font-semibold text-gray-700 hover:text-primary transition-colors duration-200 relative group"
+                >
+                  {l.label}
+                  <span className="absolute bottom-0 left-3 right-3 h-[2px] bg-secondary scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left rounded-full" />
+                </Link>
+              )
             ))}
           </div>
 
-          {/* Phone CTA */}
-          <div className="hidden md:flex items-center pr-5 ml-auto">
-            <a
-              href="tel:+94112345678"
-              className="flex items-center gap-2.5 bg-secondary text-primary font-bold rounded-full px-7 py-3 text-[15px] shadow-md hover:bg-secondary/90 hover:scale-105 transition-all duration-200"
-            >
-              <Phone className="w-4 h-4" />
-              +94 112 345 678
-            </a>
+          <div className="hidden lg:flex flex-col items-end justify-center gap-1 pr-5 ml-auto">
+            <div className="flex items-center gap-3">
+              <span className="text-[11px] text-gray-500">
+              Looking for work or ready to hire?
+            </span>
+              <Link
+                href="/auth/login"
+                className="px-3 py-2 text-sm font-bold text-primary hover:underline underline-offset-4"
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/auth/login"
+                className="rounded-full bg-secondary px-5 py-3 text-sm font-extrabold text-primary shadow-md transition hover:bg-secondary/90 hover:scale-105"
+              >
+                Get started
+              </Link>
+            </div>
+            
           </div>
 
           {/* Mobile Hamburger */}
           <button
-            className="md:hidden ml-auto mr-4 p-2 text-primary hover:bg-gray-100 rounded-lg transition-colors"
+            className="lg:hidden ml-auto mr-4 p-2 text-primary hover:bg-gray-100 rounded-lg transition-colors"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Toggle menu"
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-navigation"
           >
             {mobileOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
@@ -147,27 +179,50 @@ const Navbar = () => {
 
         {/* Mobile Menu Dropdown */}
         <div
-          className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out ${mobileOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
+          id="mobile-navigation"
+          className={`lg:hidden overflow-hidden transition-all duration-300 ease-in-out ${mobileOpen ? "max-h-[34rem] opacity-100" : "max-h-0 opacity-0"
             }`}
         >
-          <div className="border-t border-gray-100 px-4 py-4 flex flex-col gap-1 bg-white">
+          <div className="border-t border-gray-100 px-4 py-4 flex flex-col gap-1 bg-white max-h-[34rem] overflow-y-auto">
             {links.map((l) => (
-              <a
-                key={l.href}
-                href={l.href}
-                className="text-[15px] font-semibold text-gray-700 py-2.5 px-3 rounded-lg hover:bg-gray-50 hover:text-primary transition-colors"
-                onClick={(e) => handleClick(e, l.href)}
-              >
-                {l.label}
-              </a>
+              l.href.startsWith("#") ? (
+                <a
+                  key={l.href}
+                  href={l.href}
+                  className="text-[15px] font-semibold text-gray-700 py-2.5 px-3 rounded-lg hover:bg-gray-50 hover:text-primary transition-colors"
+                  onClick={(e) => {
+                    handleClick(e, l.href);
+                    setMobileOpen(false);
+                  }}
+                >
+                  {l.label}
+                </a>
+              ) : (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  className="text-[15px] font-semibold text-gray-700 py-2.5 px-3 rounded-lg hover:bg-gray-50 hover:text-primary transition-colors"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  {l.label}
+                </Link>
+              )
             ))}
-            <div className="pt-3 pb-1">
-              <a
-                href="tel:+94112345678"
-                className="flex items-center justify-center gap-2 w-full bg-secondary text-primary font-bold rounded-full h-12 text-base"
+            <div className="grid grid-cols-2 gap-3 pt-3 pb-1">
+              <Link
+                href="/auth/login"
+                onClick={() => setMobileOpen(false)}
+                className="flex items-center justify-center rounded-full border border-primary px-4 h-12 text-sm font-bold text-primary"
               >
-                <Phone className="w-4 h-4" /> +94 112 345 678
-              </a>
+                Sign in
+              </Link>
+              <Link
+                href="/auth/login"
+                onClick={() => setMobileOpen(false)}
+                className="flex items-center justify-center rounded-full bg-secondary px-4 h-12 text-sm font-extrabold text-primary"
+              >
+                Get started
+              </Link>
             </div>
           </div>
         </div>

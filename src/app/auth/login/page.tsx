@@ -44,7 +44,7 @@ export default function LoginPage() {
       } else {
         toast.error(data.error || "Failed to send OTP");
       }
-    } catch (error) {
+    } catch {
       toast.error("Something went wrong");
     } finally {
       setIsLoading(false);
@@ -76,7 +76,7 @@ export default function LoginPage() {
         router.push("/auth/role-check");
         router.refresh();
       }
-    } catch (error) {
+    } catch {
       toast.error("Authentication failed");
     } finally {
       setIsLoading(false);
@@ -100,7 +100,7 @@ export default function LoginPage() {
             </Link>
             
             <h1 className="font-display font-bold text-2xl text-gray-900 mb-2">
-              {step === "PHONE" ? "Welcome Back" : "Verify Phone Number"}
+              {step === "PHONE" ? "Sign in or create an account" : "Verify Phone Number"}
             </h1>
             <p className="text-gray-500 text-sm">
               {step === "PHONE" 

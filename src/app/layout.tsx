@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Baas.lk | Sri Lanka's #1 Verified Labor Marketplace",
-  description: "Connect with verified masons, electricians, and plumbers in Sri Lanka. Track milestones and pay securely.",
+  title: "Baas.lk | Sri Lanka's Home-Service Marketplace",
+  description: "Find local professionals, post jobs, compare quotes, and approve completed milestones. Payments are not processed through Baas.lk yet.",
 };
 
 export default function RootLayout({

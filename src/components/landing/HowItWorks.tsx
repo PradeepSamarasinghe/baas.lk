@@ -6,7 +6,7 @@ const steps = [
   { num: "01", title: "Post a Job", desc: "Tell us what you need done, when, and where. It takes less than 2 minutes." },
   { num: "02", title: "Get Quotes", desc: "Receive competitive quotes from verified professionals in your area." },
   { num: "03", title: "We Match You", desc: "Review profiles, ratings, and choose the best worker for your budget." },
-  { num: "04", title: "Satisfaction Guaranteed", desc: "Pay securely upon milestone completion. We guarantee your satisfaction." },
+  { num: "04", title: "Review Completed Work", desc: "Approve completed milestones in the app, then share feedback after the job is done." },
 ];
 
 const HowItWorks = () => {
@@ -20,7 +20,7 @@ const HowItWorks = () => {
   }, []);
 
   return (
-    <section className="py-[100px] bg-white relative overflow-hidden" ref={ref}>
+    <section id="how-it-works" className="scroll-mt-20 py-[100px] bg-white relative overflow-hidden" ref={ref}>
       <div className="container mx-auto px-4 max-w-[1200px] relative z-10">
         
         {/* Header */}

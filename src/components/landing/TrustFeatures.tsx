@@ -16,45 +16,45 @@ import { useEffect, useRef, useState } from "react";
 const features = [
   {
     icon: FileCheck,
-    title: "NIC Verification",
-    desc: "Every worker's National Identity Card is verified against government records before they can accept a single job.",
+    title: "Private Document Storage",
+    desc: "Identity documents are stored in a private bucket. Administrators access them through temporary signed links.",
     step: "01",
-    badge: "Step 1",
+    badge: "Private storage",
   },
   {
     icon: Camera,
-    title: "Selfie Match",
-    desc: "Real-time selfie verification ensures the person on-site matches their government ID photo — no impostors.",
+    title: "Manual Review",
+    desc: "An administrator reviews submitted documents and records a decision. The app does not verify identities against government records.",
     step: "02",
-    badge: "Step 2",
+    badge: "Admin review",
   },
   {
     icon: BadgeCheck,
-    title: "Trade Certifications",
-    desc: "Workers upload professional certifications which our team individually validates — only genuine credentials earn the badge.",
+    title: "Worker Profile Details",
+    desc: "Workers can list trades and qualifications on their profiles. A listed qualification is not an external licensing-body endorsement.",
     step: "03",
-    badge: "Step 3",
+    badge: "Profile details",
   },
   {
     icon: Shield,
-    title: "Work Proof System",
-    desc: "Photo and video evidence is required at every milestone — giving customers complete visibility into all work progress.",
+    title: "Milestone Updates",
+    desc: "Workers can submit progress and supporting evidence for milestones; customers review and approve the submitted work.",
     step: "04",
-    badge: "On-Site",
+    badge: "Job progress",
   },
   {
     icon: Star,
-    title: "Verified Reviews",
-    desc: "Only customers with a completed job can leave a review. Zero incentivised or fake ratings — ever.",
+    title: "Job-Based Reviews",
+    desc: "Reviews are limited to customers associated with a completed job and an accepted quote.",
     step: "05",
-    badge: "Post-Job",
+    badge: "Completed jobs",
   },
   {
     icon: MessageSquareWarning,
-    title: "Dispute Resolution",
-    desc: "Dedicated trust & safety team mediates all disputes fairly, with evidence review and resolution within 48 hours.",
+    title: "Payment and Dispute Limits",
+    desc: "Payment processing and in-app dispute mediation are not currently available.",
     step: "06",
-    badge: "Support",
+    badge: "Not enabled",
   },
 ];
 
@@ -148,18 +148,18 @@ const TrustFeatures = () => {
               <div className="w-8 h-[2px] bg-secondary -ml-1"></div>
             </div>
             <span className="text-secondary font-black text-[13px] tracking-widest uppercase">
-              Trust &amp; Safety
+              Platform Features
             </span>
           </div>
 
           <h2 className="font-display text-[40px] md:text-[48px] lg:text-[56px] font-black text-primary mb-6 tracking-tight leading-[1.1]">
-            BUILT ON VERIFICATION,<br className="hidden md:block" />
-            <span className="text-secondary">NOT GUESSWORK</span>
+            CLEAR PROCESS,<br className="hidden md:block" />
+            <span className="text-secondary">HONEST LIMITS</span>
           </h2>
 
           <p className="text-gray-500 max-w-2xl mx-auto text-[17px] leading-[1.8] font-medium">
-            Every layer of Baas.lk is engineered to create genuine, verifiable trust
-            between workers and customers — from the first click to completed work.
+            Review what the app currently supports before you hire or offer services.
+            Worker document review is manual, and payment processing is not enabled.
           </p>
         </div>
 

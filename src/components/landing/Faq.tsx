@@ -1,101 +1,77 @@
-"use client";
+import Link from "next/link";
 
-import { ArrowRight } from "lucide-react";
-
-const blogs = [
+const questions = [
   {
-    date: { day: "28", month: "June" },
-    category: "Plumber",
-    comments: 3,
-    title: "How to painting Work in Outdoor",
-    desc: "Sed ut perspiciatis unde omnis iste natus error sit voluptatem.",
-    image: "/images/blog/1.png",
+    question: "How do I sign in or create an account?",
+    answer:
+      "Choose Sign in or Get started, enter your Sri Lankan mobile number, and verify the code sent to you. New users then choose whether they want to hire workers or offer services.",
   },
   {
-    date: { day: "28", month: "June" },
-    category: "Electrician",
-    comments: 3,
-    title: "5 Way to Installing a Water Filter",
-    desc: "Sed ut perspiciatis unde omnis iste natus error sit voluptatem.",
-    image: "/images/blog/2.png",
+    question: "Is there a separate sign-up form?",
+    answer:
+      "No. Sign-in and account creation use the same phone verification flow. If your number is new, Baas.lk will guide you through creating your profile.",
   },
   {
-    date: { day: "28", month: "June" },
-    category: "Handyman",
-    comments: 3,
-    title: "Tips For Cleaning Your Kitchen",
-    desc: "Sed ut perspiciatis unde omnis iste natus error sit voluptatem.",
-    image: "/images/blog/3.png",
+    question: "How do I hire a professional?",
+    answer:
+      "Create a customer account, complete your profile, post a job, and compare quotes from professionals before choosing who to hire.",
+  },
+  {
+    question: "How can I offer my services as a worker?",
+    answer:
+      "Create an account, choose the worker role, complete your profile, and submit the requested identity documents for manual review.",
+  },
+  {
+    question: "Does Baas.lk process payments?",
+    answer:
+      "Payment processing is not enabled yet. Milestone approval tracks work progress only; it does not transfer money or provide escrow.",
   },
 ];
 
-const Faq = () => {
-  return (
-    <section id="blog" className="py-24 bg-white overflow-hidden">
-      <div className="container mx-auto px-4 max-w-6xl">
-
-        {/* Header */}
-        <div className="flex flex-col md:items-center text-center mb-16 gap-8">
-          <div className="flex flex-col items-center">
-            <span className="text-secondary font-bold text-[13px] tracking-[0.15em] uppercase mb-4">
-              Latest Blog
-            </span>
-            <h2 className="font-display text-[36px] md:text-[44px] font-bold text-primary leading-[1.2]">
-              Latest Legal Updates
-            </h2>
-          </div>
-        </div>
-
-        {/* Grid Container */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pt-4">
-          {blogs.map((blog) => (
-            <div 
-              key={blog.title}
-              className="group bg-white rounded-[16px] shadow-[0_10px_40px_rgba(0,0,0,0.06)] transition-all duration-300 hover:-translate-y-2 border border-gray-100 flex flex-col relative"
-            >
-              {/* Date Tab */}
-              <div className="absolute -top-4 left-6 bg-white border-t-[3px] border-secondary shadow-md pt-2 pb-2.5 px-4 rounded-b-xl flex flex-col items-center justify-center z-20">
-                <span className="text-[22px] font-bold text-primary leading-none mb-1">{blog.date.day}</span>
-                <span className="text-[12px] font-semibold text-primary/60 capitalize leading-none">{blog.date.month}</span>
-              </div>
-
-              {/* Image Section */}
-              <div className="relative h-[240px] w-full overflow-hidden rounded-t-[16px]">
-                <img 
-                  src={blog.image} 
-                  alt={blog.title} 
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                />
-                
-                {/* Category Tab */}
-                <div className="absolute bottom-0 left-0 bg-secondary text-primary px-6 py-2.5 rounded-tr-[24px] font-bold text-[13px] flex items-center gap-2 z-10">
-                  {blog.category} <span className="opacity-40 font-normal">/</span> {blog.comments} Comments
-                </div>
-              </div>
-
-              {/* Content Section */}
-              <div className="bg-white flex flex-col flex-grow relative z-10 p-8 rounded-b-[16px]">
-                <h3 className="text-[20px] font-bold text-primary mb-3 leading-[1.4] group-hover:text-secondary transition-colors cursor-pointer">
-                  {blog.title}
-                </h3>
-                <p className="text-primary/60 text-[15px] leading-[1.7] mb-8 flex-grow">
-                  {blog.desc}
-                </p>
-                
-                <div className="mt-auto">
-                  <a href="#" className="inline-flex items-center gap-2 text-[14px] font-bold text-primary hover:text-secondary transition-colors group/link">
-                    Read More 
-                    <ArrowRight className="w-[18px] h-[18px] group-hover/link:translate-x-1 transition-transform" />
-                  </a>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
+const Faq = () => (
+  <section id="faq" className="scroll-mt-20 bg-white py-20 md:py-24">
+    <div className="mx-auto max-w-4xl px-4">
+      <div className="mb-10 text-center">
+        <p className="mb-3 text-sm font-bold uppercase tracking-[0.15em] text-secondary">
+          Helpful answers
+        </p>
+        <h2 className="font-display text-3xl font-bold leading-tight text-primary md:text-4xl">
+          Frequently asked questions
+        </h2>
       </div>
-    </section>
-  );
-};
+
+      <div className="space-y-3">
+        {questions.map(({ question, answer }) => (
+          <details
+            key={question}
+            className="group rounded-2xl border border-gray-200 bg-white p-5 shadow-sm open:border-secondary sm:p-6"
+          >
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-bold text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary">
+              {question}
+              <span
+                aria-hidden="true"
+                className="shrink-0 text-xl text-primary transition-transform group-open:rotate-45"
+              >
+                +
+              </span>
+            </summary>
+            <p className="mt-4 max-w-3xl pr-8 leading-relaxed text-gray-600">
+              {answer}
+            </p>
+          </details>
+        ))}
+      </div>
+
+      <div className="mt-10 text-center">
+        <Link
+          href="/auth/login"
+          className="inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-6 py-3 font-bold text-white transition-colors hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary"
+        >
+          Sign in or get started
+        </Link>
+      </div>
+    </div>
+  </section>
+);
 
 export default Faq;
