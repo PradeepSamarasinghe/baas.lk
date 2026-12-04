@@ -74,7 +74,7 @@ const Hero = () => {
         <div className="absolute inset-0 bg-gradient-to-t from-[#041a16]/70 via-transparent to-[#041a16]/20" />
       </div>
 
-      <div className="relative z-10 mx-auto flex h-full w-full max-w-7xl items-center px-5 pb-24 pt-24 sm:px-8 md:px-12 lg:px-16">
+      <div className="relative z-10 mx-auto flex h-full w-full max-w-7xl items-center px-5 pb-24 pt-24 sm:px-8 md:px-12 lg:px-16 lg:pt-36">
         <div className="max-w-5xl">
           <p className="mb-6 inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.24em] text-white/90 sm:text-sm">
             <span className="h-[3px] w-9 rounded-full bg-secondary" />
