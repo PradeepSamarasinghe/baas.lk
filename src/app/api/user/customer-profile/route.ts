@@ -10,9 +10,9 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const { type, district } = body;
+    const { type = "HOMEOWNER", district, name, phone, town } = body;
 
-    if (!type || !district) {
+    if (!district) {
       return new NextResponse("Missing required fields", { status: 400 });
     }
 
@@ -32,18 +32,24 @@ export async function POST(req: Request) {
       update: {
         customerType: type,
         districtId: districtRecord.id,
+        town: typeof town === "string" ? town.trim() || null : null,
       },
       create: {
         userId: session.user.id as string,
         customerType: type,
         districtId: districtRecord.id,
+        town: typeof town === "string" ? town.trim() || null : null,
       },
     });
 
-    // Update the user's role to CUSTOMER if not already set
+    // Update the user's role, name, and phone
     await db.user.update({
       where: { id: session.user.id },
-      data: { role: "CUSTOMER" },
+      data: {
+        role: "CUSTOMER",
+        ...(typeof name === "string" && name.trim() ? { fullName: name.trim() } : {}),
+        ...(typeof phone === "string" && phone.trim() ? { phone: phone.trim() } : {}),
+      },
     });
 
     return NextResponse.json(customerProfile);

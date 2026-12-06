@@ -8,22 +8,22 @@ import heroWorkers from "@/assets/hero-workers.jpg";
 
 const slides = [
   {
-    src: heroWorkers,
+    src: "/images/Friendly_Consultation.png",
     alt: "A team of local tradespeople at a construction site",
     caption: "Skilled people. Solid work.",
   },
   {
-    src: "/images/about_us_handshake.png",
+    src: "/images/Kitchen_Plumbing.png",
     alt: "A homeowner and a service professional greeting each other",
     caption: "Good work starts with trust.",
   },
   {
-    src: "/handyman_working.png",
+    src: "/images/Electrician_Explaining.png",
     alt: "A plumber repairing a kitchen sink",
     caption: "Help for the jobs that matter.",
   },
   {
-    src: "/images/services/carpenter.png",
+    src: "/images/Family_Shelving.png",
     alt: "A carpenter carefully crafting a piece of furniture",
     caption: "Craftsmanship for every home.",
   },
@@ -74,7 +74,7 @@ const Hero = () => {
         <div className="absolute inset-0 bg-gradient-to-t from-[#041a16]/70 via-transparent to-[#041a16]/20" />
       </div>
 
-      <div className="relative z-10 mx-auto flex h-full w-full max-w-7xl items-center px-5 pb-24 pt-24 sm:px-8 md:px-12 lg:px-16">
+      <div className="relative z-10 mx-auto flex h-full w-full max-w-7xl items-center px-5 pb-24 pt-24 sm:px-8 md:px-12 lg:px-16 lg:pt-36">
         <div className="max-w-5xl">
           <p className="mb-6 inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.24em] text-white/90 sm:text-sm">
             <span className="h-[3px] w-9 rounded-full bg-secondary" />

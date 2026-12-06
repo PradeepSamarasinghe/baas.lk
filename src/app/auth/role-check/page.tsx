@@ -22,7 +22,7 @@ export default async function RoleCheckPage() {
     });
 
     if (!userWithProfile?.fullName) {
-      redirect("/customer/setup");
+      redirect("/onboarding/customer");
     }
 
     redirect("/customer/dashboard");
@@ -37,7 +37,7 @@ export default async function RoleCheckPage() {
     });
 
     if (!userWithProfile?.fullName || !(userWithProfile as any).workerProfile?.nicNumber) {
-      redirect("/worker/setup");
+      redirect("/onboarding/worker");
     }
 
     redirect("/worker/dashboard");

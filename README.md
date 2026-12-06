@@ -125,6 +125,10 @@ npm run prisma:migrate:deploy
 On a new empty database, this creates the schema, adds worker-document and OTP rate-limit tables, and seeds initial trades and districts.
 For a database that already contains BAAS.LK tables or data, do not run this blindly: back it up and verify its schema and migration history first. Mark the initial migration as applied only if the existing schema matches that baseline. For each later migration, mark it applied only if its changes already exist; otherwise apply it normally.
 
+### Local OTP Testing
+
+To test sign-in without sending SMS, set `DEV_OTP_PHONE` to one valid Sri Lankan mobile number and `DEV_OTP_CODE` to a six-digit code in your local `.env.local`, then run `npm run dev`. Only that number accepts the configured code, and this bypass is enabled only when `NODE_ENV` is `development`; other numbers still use Twilio. Do not set these variables in production or commit `.env.local`.
+
 ### Production Service Setup
 
 - Create a private `kyc-documents` Supabase Storage bucket. Identity-document uploads are sent through the server and reviewed using short-lived signed links.
