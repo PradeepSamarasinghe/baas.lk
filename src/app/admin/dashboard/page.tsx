@@ -16,8 +16,10 @@ export default function AdminDashboard() {
   const [processingId, setProcessingId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (status === "authenticated" && session?.user?.role !== "ADMIN") {
-      router.push("/");
+    if (status === "unauthenticated") {
+      router.replace("/auth/login");
+    } else if (status === "authenticated" && session?.user?.role !== "ADMIN") {
+      router.replace("/");
     }
   }, [session, status, router]);
 

@@ -162,6 +162,13 @@ model WorkerProfile {
   selfieUrl          String?
   certificates       String[]           @default([])
   profilePhotoUrl    String?
+  whatsappNumber     String?
+  subSkills          String[]           @default([])
+  nvqLevel           String?
+  baseTown           String?
+  coverEntireDistrict Boolean           @default(false)
+  transportMethod    String?
+  emergency24x7      Boolean            @default(false)
   avgRating          Decimal            @default(0) @db.Decimal(3,2)
   totalReviews       Int                @default(0)
   jobsCompleted      Int                @default(0)
@@ -190,6 +197,7 @@ model CustomerProfile {
   customerType    CustomerType @default(HOMEOWNER)
   companyName     String?
   address         String?
+  town            String?
   
   districtId      Int?
   district        District?    @relation(fields: [districtId], references: [id])
