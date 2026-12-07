@@ -1,9 +1,10 @@
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { Home, Plus, Clock, MapPin, Hammer, AlertCircle } from "lucide-react";
+import { Home, Plus, Clock, MapPin, Hammer, AlertCircle, Search } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { HireRequestsList } from "@/components/marketplace/HireRequestsList";
 
 export default async function CustomerDashboard() {
   const session = await auth();
@@ -30,7 +31,7 @@ export default async function CustomerDashboard() {
   });
 
   if (!profile || !(profile as any).user.fullName) {
-    redirect("/customer/setup");
+    redirect("/onboarding/customer");
   }
 
   // @ts-ignore
@@ -66,16 +67,33 @@ export default async function CustomerDashboard() {
         {/* Header Section */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="font-display font-bold text-3xl text-gray-900 mb-1">My Projects</h1>
-            <p className="text-gray-500">Manage your posted jobs and review worker quotes.</p>
+            <h1 className="font-display font-bold text-3xl text-gray-900 mb-1">Customer Dashboard</h1>
+            <p className="text-gray-500">Track your direct hire requests, posted jobs, and worker quotes.</p>
           </div>
-          <Link href="/customer/jobs/new">
-            <Button className="h-12 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold flex items-center gap-2 px-6">
-              <Plus className="w-5 h-5" />
-              Post a New Job
-            </Button>
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/workers">
+              <Button variant="outline" className="h-12 rounded-xl font-bold flex items-center gap-2 px-5 border-primary text-primary hover:bg-primary/5">
+                <Search className="w-4 h-4" />
+                Find Workers
+              </Button>
+            </Link>
+            <Link href="/customer/jobs/new">
+              <Button className="h-12 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold flex items-center gap-2 px-6">
+                <Plus className="w-5 h-5" />
+                Post a New Job
+              </Button>
+            </Link>
+          </div>
         </div>
+
+        {/* Direct Hire Requests */}
+        <section className="space-y-4">
+          <h2 className="font-display font-bold text-xl text-gray-900">My Hire Requests</h2>
+          <HireRequestsList role="CUSTOMER" />
+        </section>
+
+        <section className="space-y-4">
+          <h2 className="font-display font-bold text-xl text-gray-900">My Posted Jobs</h2>
 
         {/* Jobs List */}
         {jobs.length === 0 ? (
@@ -146,6 +164,7 @@ export default async function CustomerDashboard() {
             ))}
           </div>
         )}
+        </section>
       </main>
     </div>
   );

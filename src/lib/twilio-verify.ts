@@ -17,17 +17,18 @@ function getDevelopmentOtp(phoneNumber: string): string | null {
     return null;
   }
 
-  const normalizedPhone = configuredPhone
-    ? normalizeSriLankanPhone(configuredPhone)
-    : null;
+  const normalizedPhones = (configuredPhone ?? "")
+    .split(",")
+    .map((p) => normalizeSriLankanPhone(p.trim()))
+    .filter((p): p is string => Boolean(p));
 
-  if (!normalizedPhone || !configuredCode || !/^\d{6}$/.test(configuredCode)) {
+  if (normalizedPhones.length === 0 || !configuredCode || !/^\d{6}$/.test(configuredCode)) {
     throw new Error(
       "Development OTP requires a valid DEV_OTP_PHONE and six-digit DEV_OTP_CODE."
     );
   }
 
-  return normalizedPhone === phoneNumber ? configuredCode : null;
+  return normalizedPhones.includes(phoneNumber) ? configuredCode : null;
 }
 
 export function isDevelopmentOtpPhone(phoneNumber: string): boolean {

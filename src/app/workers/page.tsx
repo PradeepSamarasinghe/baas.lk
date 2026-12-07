@@ -1,42 +1,48 @@
 import { WorkerSearch } from "@/components/marketplace/WorkerSearch";
+import Navbar from "@/components/landing/Navbar";
+import Footer from "@/components/landing/Footer";
 import { ShieldCheck, Users, MapPin } from "lucide-react";
 
 export default function WorkersPage() {
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-zinc-950 pb-20">
-      {/* Dynamic Header */}
-      <section className="bg-white dark:bg-zinc-900 border-b border-slate-100 dark:border-zinc-800 pt-20 pb-16 px-6">
-        <div className="max-w-7xl mx-auto space-y-6">
+    <div className="min-h-screen flex flex-col bg-slate-50">
+      <Navbar />
+
+      {/* Header */}
+      <section className="bg-white border-b border-slate-200 pt-28 md:pt-32 pb-14 px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto space-y-5">
           <div className="space-y-2">
-            <h1 className="text-4xl md:text-6xl font-black tracking-tight text-zinc-900 dark:text-zinc-50">
-              Find the perfect <span className="text-blue-600">Baas</span>
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900">
+              Find a trusted <span className="text-primary">Baas</span>
             </h1>
-            <p className="text-xl text-zinc-500 max-w-2xl font-medium">
-              Browse through our community of verified professionals and get your project started today.
+            <p className="text-base sm:text-lg text-slate-600 max-w-2xl">
+              Browse verified skilled workers by service and location, compare profiles, and send a direct hire request.
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-6 pt-4">
-            <div className="flex items-center gap-2 text-sm font-bold text-zinc-600">
-              <ShieldCheck size={18} className="text-blue-600" />
-              100% Vetted Workers
+          <div className="flex flex-wrap gap-4 sm:gap-6 pt-2">
+            <div className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+              <ShieldCheck size={18} className="text-primary" />
+              Verified Profiles
             </div>
-            <div className="flex items-center gap-2 text-sm font-bold text-zinc-600">
-              <Users size={18} className="text-blue-600" />
-              Trusted by 1000+ Customers
+            <div className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+              <Users size={18} className="text-primary" />
+              Direct Hire Requests
             </div>
-            <div className="flex items-center gap-2 text-sm font-bold text-zinc-600">
-              <MapPin size={18} className="text-blue-600" />
+            <div className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+              <MapPin size={18} className="text-primary" />
               Island-wide Coverage
             </div>
           </div>
         </div>
       </section>
 
-      {/* Main Content Area */}
-      <main className="max-w-7xl mx-auto px-6 -mt-8">
+      {/* Main Content */}
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 -mt-6 pb-16">
         <WorkerSearch />
       </main>
+
+      <Footer />
     </div>
   );
 }

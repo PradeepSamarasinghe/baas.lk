@@ -2,6 +2,34 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { auth } from "@/auth";
 
+export async function PATCH(req: Request) {
+  try {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    if (session.user.role !== "WORKER") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    const body = await req.json();
+    if (typeof body.isAvailable !== "boolean") {
+      return NextResponse.json({ error: "isAvailable must be a boolean" }, { status: 400 });
+    }
+
+    const updated = await db.workerProfile.update({
+      where: { userId: session.user.id },
+      data: { isAvailable: body.isAvailable },
+      select: { id: true, isAvailable: true },
+    });
+
+    return NextResponse.json({ workerProfile: updated });
+  } catch (error) {
+    console.error("[WORKER_PROFILE_PATCH]", error);
+    return NextResponse.json({ error: "Failed to update availability" }, { status: 500 });
+  }
+}
+
 export async function POST(req: Request) {
   try {
     const session = await auth();

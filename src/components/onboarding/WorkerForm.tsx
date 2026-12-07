@@ -318,11 +318,10 @@ export function WorkerForm() {
                       key={t.id}
                       type="button"
                       onClick={() => toggleTrade(t.id)}
-                      className={`p-3 rounded-xl border text-left transition-all ${
-                        selected
-                          ? "border-teal-600 bg-teal-50 ring-1 ring-teal-600"
-                          : "border-border hover:border-teal-300"
-                      }`}
+                      className={`p-3 rounded-xl border text-left transition-all ${selected
+                        ? "border-teal-600 bg-teal-50 ring-1 ring-teal-600"
+                        : "border-border hover:border-teal-300"
+                        }`}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <p className="font-medium text-sm">{t.label}</p>
@@ -368,11 +367,10 @@ export function WorkerForm() {
                         key={skill}
                         type="button"
                         onClick={() => toggleSubSkill(skill)}
-                        className={`px-3 py-1.5 rounded-full text-xs border transition-colors ${
-                          active
-                            ? "bg-teal-600 text-white border-teal-600"
-                            : "bg-background hover:bg-muted border-border"
-                        }`}
+                        className={`px-3 py-1.5 rounded-full text-xs border transition-colors ${active
+                          ? "bg-teal-600 text-white border-teal-600"
+                          : "bg-background hover:bg-muted border-border"
+                          }`}
                       >
                         {skill}
                       </button>
@@ -457,9 +455,8 @@ export function WorkerForm() {
                           key={town}
                           type="button"
                           onClick={() => toggleWorkingTown(town)}
-                          className={`px-3 py-1.5 rounded-full text-xs border ${
-                            active ? "bg-teal-600 text-white border-teal-600" : "bg-background border-border"
-                          }`}
+                          className={`px-3 py-1.5 rounded-full text-xs border ${active ? "bg-teal-600 text-white border-teal-600" : "bg-background border-border"
+                            }`}
                         >
                           {town}
                         </button>

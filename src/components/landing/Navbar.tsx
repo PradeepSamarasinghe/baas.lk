@@ -2,11 +2,16 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { signOut, useSession } from "next-auth/react";
 import {
   Facebook,
+  LayoutDashboard,
   Linkedin,
+  LogOut,
   Menu,
   Twitter,
+  User,
   X,
   Youtube,
 } from "lucide-react";
@@ -21,6 +26,26 @@ const socialNetworks = [
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { data: session, status } = useSession();
+  const pathname = usePathname();
+
+  const dashboardHref =
+    session?.user?.role === "ADMIN"
+      ? "/admin/dashboard"
+      : session?.user?.role === "WORKER"
+        ? "/worker/dashboard"
+        : session?.user?.role === "CUSTOMER" || session?.user?.role === "CONTRACTOR"
+          ? "/customer/dashboard"
+          : "/auth/select-role";
+
+  const dashboardLabel =
+    session?.user?.role === "ADMIN"
+      ? "Admin"
+      : session?.user?.role === "WORKER"
+        ? "Worker Dashboard"
+        : session?.user?.role === "CUSTOMER" || session?.user?.role === "CONTRACTOR"
+          ? "Dashboard"
+          : "Complete Setup";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -37,6 +62,10 @@ const Navbar = () => {
   ];
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (pathname !== "/") {
+      setMobileOpen(false);
+      return;
+    }
     e.preventDefault();
     if (href === "#home") {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -93,7 +122,7 @@ const Navbar = () => {
               style={{ clipPath: "polygon(0 0, 100% 0, 82% 100%, 0 100%)" }}
             />
             <a
-              href="#home"
+              href={pathname === "/" ? "#home" : "/"}
               onClick={(e) => handleClick(e, "#home")}
               className="relative z-10 flex items-center gap-2.5 pl-5 pr-14"
             >
@@ -124,7 +153,7 @@ const Navbar = () => {
               l.href.startsWith("#") ? (
                 <a
                   key={l.href}
-                  href={l.href}
+                  href={pathname === "/" ? l.href : `/${l.href}`}
                   onClick={(e) => handleClick(e, l.href)}
                   className="px-3 py-2 text-sm font-semibold text-gray-700 hover:text-primary transition-colors duration-200 relative group"
                 >
@@ -145,24 +174,49 @@ const Navbar = () => {
           </div>
 
           <div className="hidden lg:flex flex-col items-end justify-center gap-1 pr-5 ml-auto">
-            <div className="flex items-center gap-3">
-              <span className="text-[11px] text-gray-500">
-              Looking for work or ready to hire?
-            </span>
-              <Link
-                href="/auth/login"
-                className="px-3 py-2 text-sm font-bold text-primary hover:underline underline-offset-4"
-              >
-                Sign in
-              </Link>
-              <Link
-                href="/auth/login"
-                className="rounded-full bg-secondary px-5 py-3 text-sm font-extrabold text-primary shadow-md transition hover:bg-secondary/90 hover:scale-105"
-              >
-                Get started
-              </Link>
-            </div>
-            
+            {status === "loading" ? (
+              <div className="h-10 w-44 rounded-full bg-gray-100 animate-pulse" aria-hidden="true" />
+            ) : status === "authenticated" ? (
+              <div className="flex items-center gap-3">
+                <span className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-700">
+                  <User className="w-4 h-4 text-primary" />
+                  {session.user?.name || session.user?.phone || "Account"}
+                </span>
+                <Link
+                  href={dashboardHref}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-primary/90"
+                >
+                  <LayoutDashboard className="w-4 h-4" />
+                  {dashboardLabel}
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => signOut({ callbackUrl: "/" })}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 px-3.5 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-100 transition"
+                >
+                  <LogOut className="w-4 h-4" />
+                  Sign out
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-3">
+                <span className="text-[11px] text-gray-500">
+                  Looking for work or ready to hire?
+                </span>
+                <Link
+                  href="/auth/login"
+                  className="px-3 py-2 text-sm font-bold text-primary hover:underline underline-offset-4"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  href="/auth/login"
+                  className="rounded-full bg-secondary px-5 py-3 text-sm font-extrabold text-primary shadow-md transition hover:bg-secondary/90 hover:scale-105"
+                >
+                  Get started
+                </Link>
+              </div>
+            )}
           </div>
 
           {/* Mobile Hamburger */}
@@ -188,7 +242,7 @@ const Navbar = () => {
               l.href.startsWith("#") ? (
                 <a
                   key={l.href}
-                  href={l.href}
+                  href={pathname === "/" ? l.href : `/${l.href}`}
                   className="text-[15px] font-semibold text-gray-700 py-2.5 px-3 rounded-lg hover:bg-gray-50 hover:text-primary transition-colors"
                   onClick={(e) => {
                     handleClick(e, l.href);
@@ -208,22 +262,48 @@ const Navbar = () => {
                 </Link>
               )
             ))}
-            <div className="grid grid-cols-2 gap-3 pt-3 pb-1">
-              <Link
-                href="/auth/login"
-                onClick={() => setMobileOpen(false)}
-                className="flex items-center justify-center rounded-full border border-primary px-4 h-12 text-sm font-bold text-primary"
-              >
-                Sign in
-              </Link>
-              <Link
-                href="/auth/login"
-                onClick={() => setMobileOpen(false)}
-                className="flex items-center justify-center rounded-full bg-secondary px-4 h-12 text-sm font-extrabold text-primary"
-              >
-                Get started
-              </Link>
-            </div>
+            {status === "loading" ? (
+              <div className="h-12 w-full rounded-full bg-gray-100 animate-pulse mt-2" aria-hidden="true" />
+            ) : status === "authenticated" ? (
+              <div className="grid grid-cols-2 gap-3 pt-3 pb-1">
+                <Link
+                  href={dashboardHref}
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-center gap-1.5 rounded-full bg-primary px-4 h-12 text-sm font-bold text-white"
+                >
+                  <LayoutDashboard className="w-4 h-4" />
+                  {dashboardLabel}
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    signOut({ callbackUrl: "/" });
+                  }}
+                  className="flex items-center justify-center gap-1.5 rounded-full border border-gray-300 px-4 h-12 text-sm font-bold text-gray-700"
+                >
+                  <LogOut className="w-4 h-4" />
+                  Sign out
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-3 pt-3 pb-1">
+                <Link
+                  href="/auth/login"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-center rounded-full border border-primary px-4 h-12 text-sm font-bold text-primary"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  href="/auth/login"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-center rounded-full bg-secondary px-4 h-12 text-sm font-extrabold text-primary"
+                >
+                  Get started
+                </Link>
+              </div>
+            )}
           </div>
         </div>
       </div>

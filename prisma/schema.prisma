@@ -59,6 +59,14 @@ enum QuoteStatus {
   WITHDRAWN
 }
 
+enum HireRequestStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  COMPLETED
+  CANCELLED
+}
+
 enum JobAssignmentStatus {
   ASSIGNED
   ACTIVE
@@ -184,6 +192,7 @@ model WorkerProfile {
   certifications     Certification[]
   reviews            Review[]           @relation("WorkerReviews")
   documentsLogs      DocumentVerificationLog[]
+  hireRequests       HireRequest[]
 
   createdAt          DateTime           @default(now())
   updatedAt          DateTime           @updatedAt
@@ -204,6 +213,7 @@ model CustomerProfile {
   
   jobs            Job[]
   reviews         Review[]     @relation("CustomerReviews")
+  hireRequests    HireRequest[]
 
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
@@ -506,4 +516,26 @@ model OtpRateLimit {
   windowStartedAt DateTime @default(now())
   attempts        Int      @default(0)
   updatedAt       DateTime @updatedAt
+}
+
+model HireRequest {
+  id              String            @id @default(uuid())
+  customerId      String
+  customer        CustomerProfile   @relation(fields: [customerId], references: [userId], onDelete: Cascade)
+  workerProfileId String
+  workerProfile   WorkerProfile     @relation(fields: [workerProfileId], references: [id], onDelete: Cascade)
+
+  service         String
+  description     String
+  location        String
+  preferredDate   DateTime?
+  budget          Decimal?          @db.Decimal(10,2)
+  status          HireRequestStatus @default(PENDING)
+  workerResponse  String?
+
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([customerId])
+  @@index([workerProfileId])
 }

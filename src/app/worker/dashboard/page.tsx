@@ -1,9 +1,11 @@
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { HardHat, AlertCircle, Clock, CheckCircle2, MapPin, Star } from "lucide-react";
+import { HardHat, AlertCircle, Clock, CheckCircle2, MapPin, Star, XCircle } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { HireRequestsList } from "@/components/marketplace/HireRequestsList";
+import { WorkerAvailabilityToggle } from "@/components/marketplace/WorkerAvailabilityToggle";
 
 export default async function WorkerDashboard() {
   const session = await auth();
@@ -24,11 +26,12 @@ export default async function WorkerDashboard() {
   });
 
   if (!profile || !profile.nicNumber) {
-    redirect("/worker/setup");
+    redirect("/onboarding/worker");
   }
 
   const isPending = profile.verificationStatus === "PENDING";
   const isVerified = profile.verificationStatus === "VERIFIED";
+  const isRejected = profile.verificationStatus === "REJECTED";
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
@@ -82,9 +85,43 @@ export default async function WorkerDashboard() {
         {isVerified && (
           <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex gap-3 items-center">
             <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-            <p className="text-emerald-800 text-sm font-medium">Your account is fully verified. You can now bid on jobs!</p>
+            <p className="text-emerald-800 text-sm font-medium">Your account is fully verified. Customers can find you in search and send hire requests.</p>
           </div>
         )}
+
+        {isRejected && (
+          <div className="bg-rose-50 border border-rose-200 rounded-2xl p-6 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
+            <div className="flex gap-4 items-start">
+              <div className="w-10 h-10 bg-rose-100 rounded-full flex items-center justify-center shrink-0">
+                <XCircle className="w-5 h-5 text-rose-600" />
+              </div>
+              <div>
+                <h3 className="text-rose-900 font-bold text-lg mb-1">Verification was not approved</h3>
+                <p className="text-rose-700 text-sm">
+                  Please review and re-upload clear photos of your NIC and selfie so our team can verify your profile.
+                </p>
+              </div>
+            </div>
+            <Link href="/onboarding/worker">
+              <Button variant="outline" className="bg-white text-rose-700 border-rose-200 hover:bg-rose-50 whitespace-nowrap">
+                Update Documents
+              </Button>
+            </Link>
+          </div>
+        )}
+
+        <WorkerAvailabilityToggle initialAvailable={profile.isAvailable} />
+
+        {/* Incoming Hire Requests */}
+        <section className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display font-bold text-xl text-gray-900">Incoming Hire Requests</h2>
+            <Link href="/onboarding/worker" className="text-sm font-semibold text-primary hover:underline">
+              Edit Profile
+            </Link>
+          </div>
+          <HireRequestsList role="WORKER" />
+        </section>
 
         {/* Dashboard Grid */}
         <div className="grid md:grid-cols-3 gap-6">
