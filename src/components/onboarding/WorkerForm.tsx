@@ -104,7 +104,6 @@ export function WorkerForm() {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
-  const [profilePhotoFile, setProfilePhotoFile] = useState<File | null>(null);
   const [profilePhotoPreviewUrl, setProfilePhotoPreviewUrl] = useState<string | null>(null);
   const [photoUploading, setPhotoUploading] = useState(false);
   const [customTown, setCustomTown] = useState("");
@@ -141,6 +140,32 @@ export function WorkerForm() {
     };
   }, [profilePhotoPreviewUrl]);
 
+  const uploadProfilePhoto = async (file: File) => {
+    setPhotoUploading(true);
+    try {
+      const uploadData = new FormData();
+      uploadData.append("type", "PROFILE_PHOTO");
+      uploadData.append("file", file);
+
+      const response = await fetch("/api/user/worker-documents", {
+        method: "POST",
+        body: uploadData,
+      });
+      const result = await response.json();
+      if (!response.ok || typeof result.profilePhotoUrl !== "string") {
+        throw new Error(result.error || "Failed to upload profile photo.");
+      }
+
+      setFormData((prev) => ({ ...prev, profilePhotoUrl: result.profilePhotoUrl }));
+      setProfilePhotoPreviewUrl(result.profilePhotoUrl);
+      toast.success("Profile photo uploaded.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to upload profile photo.");
+    } finally {
+      setPhotoUploading(false);
+    }
+  };
+
   const handleProfilePhotoSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -155,37 +180,9 @@ export function WorkerForm() {
       return;
     }
 
-    setProfilePhotoFile(file);
+    setFormData((prev) => ({ ...prev, profilePhotoUrl: "" }));
     setProfilePhotoPreviewUrl(URL.createObjectURL(file));
-  };
-
-  const uploadProfilePhoto = async () => {
-    if (!profilePhotoFile) return;
-
-    setPhotoUploading(true);
-    try {
-      const uploadData = new FormData();
-      uploadData.append("type", "PROFILE_PHOTO");
-      uploadData.append("file", profilePhotoFile);
-
-      const response = await fetch("/api/user/worker-documents", {
-        method: "POST",
-        body: uploadData,
-      });
-      const result = await response.json();
-      if (!response.ok || typeof result.profilePhotoUrl !== "string") {
-        throw new Error(result.error || "Failed to upload profile photo.");
-      }
-
-      setFormData((prev) => ({ ...prev, profilePhotoUrl: result.profilePhotoUrl }));
-      setProfilePhotoPreviewUrl(result.profilePhotoUrl);
-      setProfilePhotoFile(null);
-      toast.success("Profile photo uploaded.");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to upload profile photo.");
-    } finally {
-      setPhotoUploading(false);
-    }
+    void uploadProfilePhoto(file);
   };
 
   const getPhoneNumbers = () => {
@@ -357,6 +354,13 @@ export function WorkerForm() {
                   disabled={photoUploading}
                 />
                 <p className="text-sm text-muted-foreground">Choose a JPG, PNG, or WebP image up to 4 MB from your device.</p>
+                <p className="text-sm text-teal-700" aria-live="polite">
+                  {photoUploading
+                    ? "Uploading photo..."
+                    : formData.profilePhotoUrl
+                      ? "Photo uploaded successfully."
+                      : ""}
+                </p>
                 {profilePhotoPreviewUrl && (
                   <Image
                     src={profilePhotoPreviewUrl}
@@ -367,14 +371,6 @@ export function WorkerForm() {
                     className="h-24 w-24 rounded-full border border-border object-cover"
                   />
                 )}
-                <Button
-                  type="button"
-                  onClick={uploadProfilePhoto}
-                  disabled={!profilePhotoFile || photoUploading}
-                  className="bg-teal-600 text-white hover:bg-teal-700"
-                >
-                  {photoUploading ? "Uploading..." : "Upload Photo"}
-                </Button>
               </div>
             </div>
           )}
