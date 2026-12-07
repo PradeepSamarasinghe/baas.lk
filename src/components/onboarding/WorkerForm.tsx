@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
 import { Check, ArrowLeft, ArrowRight, Plus, X, ShieldCheck } from "lucide-react";
+import { normalizeSriLankanPhone } from "@/lib/phone";
 
 const TOTAL_STEPS = 8;
 
@@ -93,10 +95,18 @@ const TRANSPORT_OPTIONS = [
   "Public Transport",
 ];
 
+function normalizeWorkerPhone(value: string) {
+  const localNumber = value.replace(/\D/g, "").replace(/^0/, "");
+  return normalizeSriLankanPhone(`+94${localNumber}`);
+}
+
 export function WorkerForm() {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
+  const [profilePhotoFile, setProfilePhotoFile] = useState<File | null>(null);
+  const [profilePhotoPreviewUrl, setProfilePhotoPreviewUrl] = useState<string | null>(null);
+  const [photoUploading, setPhotoUploading] = useState(false);
   const [customTown, setCustomTown] = useState("");
   const [otpSent, setOtpSent] = useState(false);
   const [otpVerified, setOtpVerified] = useState(false);
@@ -122,6 +132,70 @@ export function WorkerForm() {
 
   const selectedDistrictObj = DISTRICTS.find((d) => d.name === formData.district);
   const suggestedTowns = selectedDistrictObj?.towns ?? [];
+
+  useEffect(() => {
+    return () => {
+      if (profilePhotoPreviewUrl?.startsWith("blob:")) {
+        URL.revokeObjectURL(profilePhotoPreviewUrl);
+      }
+    };
+  }, [profilePhotoPreviewUrl]);
+
+  const handleProfilePhotoSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    if (
+      !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+      file.size <= 0 ||
+      file.size > 4 * 1024 * 1024
+    ) {
+      toast.error("Choose a JPG, PNG, or WebP image up to 4 MB.");
+      return;
+    }
+
+    setProfilePhotoFile(file);
+    setProfilePhotoPreviewUrl(URL.createObjectURL(file));
+  };
+
+  const uploadProfilePhoto = async () => {
+    if (!profilePhotoFile) return;
+
+    setPhotoUploading(true);
+    try {
+      const uploadData = new FormData();
+      uploadData.append("type", "PROFILE_PHOTO");
+      uploadData.append("file", profilePhotoFile);
+
+      const response = await fetch("/api/user/worker-documents", {
+        method: "POST",
+        body: uploadData,
+      });
+      const result = await response.json();
+      if (!response.ok || typeof result.profilePhotoUrl !== "string") {
+        throw new Error(result.error || "Failed to upload profile photo.");
+      }
+
+      setFormData((prev) => ({ ...prev, profilePhotoUrl: result.profilePhotoUrl }));
+      setProfilePhotoPreviewUrl(result.profilePhotoUrl);
+      setProfilePhotoFile(null);
+      toast.success("Profile photo uploaded.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to upload profile photo.");
+    } finally {
+      setPhotoUploading(false);
+    }
+  };
+
+  const getPhoneNumbers = () => {
+    const phone = normalizeWorkerPhone(formData.phone);
+    const whatsappNumber = formData.whatsappNumber.trim()
+      ? normalizeWorkerPhone(formData.whatsappNumber)
+      : "";
+
+    return { phone, whatsappNumber };
+  };
 
   const toggleTrade = (tradeId: string) => {
     setFormData((prev) => ({
@@ -164,7 +238,10 @@ export function WorkerForm() {
 
   const canProceed = () => {
     if (step === 1) return formData.name.trim().length > 0;
-    if (step === 3) return formData.phone.trim().length >= 9;
+    if (step === 3) {
+      const { phone, whatsappNumber } = getPhoneNumbers();
+      return phone !== null && (!formData.whatsappNumber.trim() || whatsappNumber !== null);
+    }
     if (step === 4) return formData.trades.length > 0;
     if (step === 6) return formData.district.length > 0;
     if (step === 8) return formData.agreedToTerms;
@@ -182,16 +259,22 @@ export function WorkerForm() {
   const handleBack = () => setStep((s) => Math.max(1, s - 1));
 
   const handleSendOtp = () => {
-    if (!formData.phone.trim()) {
-      toast.error("Please enter your phone number.");
+    const { phone } = getPhoneNumbers();
+    if (!phone) {
+      toast.error("Enter a valid Sri Lankan mobile number.");
       return;
     }
     setOtpSent(true);
-    toast.success(`SMS OTP sent to ${formData.phone}`);
+    toast.success(`SMS OTP sent to ${phone}`);
   };
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const { phone, whatsappNumber } = getPhoneNumbers();
+    if (!phone || (formData.whatsappNumber.trim() && !whatsappNumber)) {
+      toast.error("Enter valid Sri Lankan mobile numbers.");
+      return;
+    }
     if (!formData.agreedToTerms) {
       toast.error("Please agree to the Baas.lk guidelines and code of conduct.");
       return;
@@ -205,8 +288,8 @@ export function WorkerForm() {
         body: JSON.stringify({
           name: formData.name,
           profilePhotoUrl: formData.profilePhotoUrl,
-          phone: formData.phone,
-          whatsappNumber: formData.whatsappNumber,
+          phone,
+          whatsappNumber,
           trade: formData.trades,
           yearsExperience: formData.yearsExperience,
           subSkills: formData.subSkills,
@@ -264,14 +347,34 @@ export function WorkerForm() {
             <div className="space-y-4">
               <CardTitle>Step 2: Add Your Photo</CardTitle>
               <CardDescription>Choose a clear profile photo so customers can easily recognize you.</CardDescription>
-              <div className="space-y-2">
-                <Label htmlFor="photoUrl">Profile Photo URL (Optional)</Label>
+              <div className="space-y-4">
+                <Label htmlFor="profilePhoto">Profile Photo (Optional)</Label>
                 <Input
-                  id="photoUrl"
-                  placeholder="https://..."
-                  value={formData.profilePhotoUrl}
-                  onChange={(e) => setFormData({ ...formData, profilePhotoUrl: e.target.value })}
+                  id="profilePhoto"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleProfilePhotoSelect}
+                  disabled={photoUploading}
                 />
+                <p className="text-sm text-muted-foreground">Choose a JPG, PNG, or WebP image up to 4 MB from your device.</p>
+                {profilePhotoPreviewUrl && (
+                  <Image
+                    src={profilePhotoPreviewUrl}
+                    alt="Profile photo preview"
+                    width={96}
+                    height={96}
+                    unoptimized
+                    className="h-24 w-24 rounded-full border border-border object-cover"
+                  />
+                )}
+                <Button
+                  type="button"
+                  onClick={uploadProfilePhoto}
+                  disabled={!profilePhotoFile || photoUploading}
+                  className="bg-teal-600 text-white hover:bg-teal-700"
+                >
+                  {photoUploading ? "Uploading..." : "Upload Photo"}
+                </Button>
               </div>
             </div>
           )}
@@ -282,24 +385,38 @@ export function WorkerForm() {
               <CardDescription>Enter accurate numbers where customers can reach you.</CardDescription>
               <div className="space-y-2">
                 <Label htmlFor="phone">Phone Number *</Label>
-                <Input
-                  id="phone"
-                  type="tel"
-                  placeholder="+94 77 568 9783"
-                  value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  required
-                />
+                <div className="flex">
+                  <span className="inline-flex h-10 items-center rounded-l-md border border-r-0 border-input bg-muted px-3 text-sm text-muted-foreground">
+                    +94
+                  </span>
+                  <Input
+                    id="phone"
+                    type="tel"
+                    inputMode="numeric"
+                    placeholder="77 568 9783"
+                    value={formData.phone}
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    className="rounded-l-none"
+                    required
+                  />
+                </div>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="whatsapp">WhatsApp Number</Label>
-                <Input
-                  id="whatsapp"
-                  type="tel"
-                  placeholder="+94 77 568 9783"
-                  value={formData.whatsappNumber}
-                  onChange={(e) => setFormData({ ...formData, whatsappNumber: e.target.value })}
-                />
+                <div className="flex">
+                  <span className="inline-flex h-10 items-center rounded-l-md border border-r-0 border-input bg-muted px-3 text-sm text-muted-foreground">
+                    +94
+                  </span>
+                  <Input
+                    id="whatsapp"
+                    type="tel"
+                    inputMode="numeric"
+                    placeholder="77 568 9783"
+                    value={formData.whatsappNumber}
+                    onChange={(e) => setFormData({ ...formData, whatsappNumber: e.target.value })}
+                    className="rounded-l-none"
+                  />
+                </div>
               </div>
             </div>
           )}

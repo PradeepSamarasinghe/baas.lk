@@ -83,7 +83,7 @@ export function DocumentUpload() {
   return (
     <Card className="w-full max-w-lg mx-auto border-none shadow-xl bg-white/80 backdrop-blur-md">
       <CardHeader>
-        <CardTitle className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+        <CardTitle className="text-2xl font-bold bg-gradient-to-r from-teal-600 to-emerald-600 bg-clip-text text-transparent">
           Identity Verification
         </CardTitle>
         <CardDescription>
@@ -194,7 +194,7 @@ export function DocumentUpload() {
         </div>
 
         <Button 
-          className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg shadow-blue-500/20"
+          className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white shadow-lg shadow-teal-500/20"
           disabled={!isComplete || loading}
           onClick={() => router.push("/worker/dashboard")}
         >

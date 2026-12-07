@@ -86,6 +86,7 @@ export async function POST(req: Request) {
       );
     }
 
+    let uploadedProfilePhotoUrl: string | null = null;
     try {
       const updateData: Prisma.WorkerProfileUpdateInput = {};
 
@@ -101,9 +102,10 @@ export async function POST(req: Request) {
           updateData.certificates = { push: filePath };
           break;
         case "PROFILE_PHOTO":
-          updateData.profilePhotoUrl = storage.storage
+          uploadedProfilePhotoUrl = storage.storage
             .from(bucket)
             .getPublicUrl(filePath).data.publicUrl;
+          updateData.profilePhotoUrl = uploadedProfilePhotoUrl;
           break;
       }
 
@@ -128,7 +130,10 @@ export async function POST(req: Request) {
       throw error;
     }
 
-    return NextResponse.json({ success: true });
+    return NextResponse.json({
+      success: true,
+      ...(type === "PROFILE_PHOTO" ? { profilePhotoUrl: uploadedProfilePhotoUrl } : {}),
+    });
   } catch (error) {
     console.error("[UPLOAD_DOC_POST]", error);
     return NextResponse.json({ error: "Unable to save document." }, { status: 500 });
